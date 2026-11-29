@@ -1,0 +1,1038 @@
+    Finished `bench` profile [optimized] target(s) in 0.12s
+     Running benches/sed.rs (target/release/deps/sed-f49b91efcbc73b44)
+Benchmarking startup/1-cmd/gnu
+Benchmarking startup/1-cmd/gnu: Warming up for 2.0000 s
+Benchmarking startup/1-cmd/gnu: Collecting 30 samples in estimated 10.023 s (12k iterations)
+Benchmarking startup/1-cmd/gnu: Analyzing
+startup/1-cmd/gnu       time:   [900.15 µs 915.24 µs 928.18 µs]
+Benchmarking startup/1-cmd/unified
+Benchmarking startup/1-cmd/unified: Warming up for 2.0000 s
+Benchmarking startup/1-cmd/unified: Collecting 30 samples in estimated 10.297 s (11k iterations)
+Benchmarking startup/1-cmd/unified: Analyzing
+startup/1-cmd/unified   time:   [888.41 µs 904.36 µs 915.42 µs]
+Found 3 outliers among 30 measurements (10.00%)
+  2 (6.67%) low severe
+  1 (3.33%) low mild
+Benchmarking startup/1-cmd/fork-plain
+Benchmarking startup/1-cmd/fork-plain: Warming up for 2.0000 s
+Benchmarking startup/1-cmd/fork-plain: Collecting 30 samples in estimated 10.013 s (11k iterations)
+Benchmarking startup/1-cmd/fork-plain: Analyzing
+startup/1-cmd/fork-plain
+                        time:   [884.18 µs 916.49 µs 940.13 µs]
+Found 3 outliers among 30 measurements (10.00%)
+  1 (3.33%) low severe
+  2 (6.67%) low mild
+Benchmarking startup/1-cmd/fork-aot
+Benchmarking startup/1-cmd/fork-aot: Warming up for 2.0000 s
+Benchmarking startup/1-cmd/fork-aot: Collecting 30 samples in estimated 10.507 s (1860 iterations)
+Benchmarking startup/1-cmd/fork-aot: Analyzing
+startup/1-cmd/fork-aot  time:   [5.6379 ms 5.7110 ms 5.7805 ms]
+Benchmarking startup/20-cmd/gnu
+Benchmarking startup/20-cmd/gnu: Warming up for 2.0000 s
+Benchmarking startup/20-cmd/gnu: Collecting 30 samples in estimated 10.130 s (10k iterations)
+Benchmarking startup/20-cmd/gnu: Analyzing
+startup/20-cmd/gnu      time:   [960.23 µs 992.46 µs 1.0149 ms]
+Found 1 outliers among 30 measurements (3.33%)
+  1 (3.33%) low severe
+Benchmarking startup/20-cmd/unified
+Benchmarking startup/20-cmd/unified: Warming up for 2.0000 s
+Benchmarking startup/20-cmd/unified: Collecting 30 samples in estimated 10.438 s (11k iterations)
+Benchmarking startup/20-cmd/unified: Analyzing
+startup/20-cmd/unified  time:   [980.59 µs 991.57 µs 1.0031 ms]
+Benchmarking startup/20-cmd/fork-plain
+Benchmarking startup/20-cmd/fork-plain: Warming up for 2.0000 s
+Benchmarking startup/20-cmd/fork-plain: Collecting 30 samples in estimated 10.135 s (11k iterations)
+Benchmarking startup/20-cmd/fork-plain: Analyzing
+startup/20-cmd/fork-plain
+                        time:   [980.32 µs 989.28 µs 1.0002 ms]
+Found 2 outliers among 30 measurements (6.67%)
+  2 (6.67%) high mild
+Benchmarking startup/20-cmd/fork-aot
+Benchmarking startup/20-cmd/fork-aot: Warming up for 2.0000 s
+Benchmarking startup/20-cmd/fork-aot: Collecting 30 samples in estimated 11.562 s (1860 iterations)
+Benchmarking startup/20-cmd/fork-aot: Analyzing
+startup/20-cmd/fork-aot time:   [5.9380 ms 6.0513 ms 6.1353 ms]
+Benchmarking startup/100-cmd/gnu
+Benchmarking startup/100-cmd/gnu: Warming up for 2.0000 s
+Benchmarking startup/100-cmd/gnu: Collecting 30 samples in estimated 10.268 s (7905 iterations)
+Benchmarking startup/100-cmd/gnu: Analyzing
+startup/100-cmd/gnu     time:   [1.2522 ms 1.2841 ms 1.3063 ms]
+Found 3 outliers among 30 measurements (10.00%)
+  3 (10.00%) low severe
+Benchmarking startup/100-cmd/unified
+Benchmarking startup/100-cmd/unified: Warming up for 2.0000 s
+Benchmarking startup/100-cmd/unified: Collecting 30 samples in estimated 10.484 s (8835 iterations)
+Benchmarking startup/100-cmd/unified: Analyzing
+startup/100-cmd/unified time:   [1.0881 ms 1.1178 ms 1.1435 ms]
+Found 4 outliers among 30 measurements (13.33%)
+  1 (3.33%) low severe
+  2 (6.67%) low mild
+  1 (3.33%) high mild
+Benchmarking startup/100-cmd/fork-plain
+Benchmarking startup/100-cmd/fork-plain: Warming up for 2.0000 s
+Benchmarking startup/100-cmd/fork-plain: Collecting 30 samples in estimated 10.208 s (9300 iterations)
+Benchmarking startup/100-cmd/fork-plain: Analyzing
+startup/100-cmd/fork-plain
+                        time:   [1.0712 ms 1.0797 ms 1.0880 ms]
+Found 1 outliers among 30 measurements (3.33%)
+  1 (3.33%) high mild
+Benchmarking startup/100-cmd/fork-aot
+Benchmarking startup/100-cmd/fork-aot: Warming up for 2.0000 s
+Benchmarking startup/100-cmd/fork-aot: Collecting 30 samples in estimated 12.704 s (1860 iterations)
+Benchmarking startup/100-cmd/fork-aot: Analyzing
+startup/100-cmd/fork-aot
+                        time:   [6.5019 ms 6.7996 ms 7.0097 ms]
+Benchmarking startup/1000-cmd/gnu
+Benchmarking startup/1000-cmd/gnu: Warming up for 2.0000 s
+Benchmarking startup/1000-cmd/gnu: Collecting 30 samples in estimated 10.715 s (2790 iterations)
+Benchmarking startup/1000-cmd/gnu: Analyzing
+startup/1000-cmd/gnu    time:   [3.8399 ms 3.8945 ms 3.9310 ms]
+Found 4 outliers among 30 measurements (13.33%)
+  2 (6.67%) low severe
+  2 (6.67%) low mild
+Benchmarking startup/1000-cmd/unified
+Benchmarking startup/1000-cmd/unified: Warming up for 2.0000 s
+Benchmarking startup/1000-cmd/unified: Collecting 30 samples in estimated 10.377 s (3720 iterations)
+Benchmarking startup/1000-cmd/unified: Analyzing
+startup/1000-cmd/unified
+                        time:   [2.7283 ms 2.7643 ms 2.7930 ms]
+Benchmarking startup/1000-cmd/fork-plain
+Benchmarking startup/1000-cmd/fork-plain: Warming up for 2.0000 s
+Benchmarking startup/1000-cmd/fork-plain: Collecting 30 samples in estimated 10.069 s (4185 iterations)
+Benchmarking startup/1000-cmd/fork-plain: Analyzing
+startup/1000-cmd/fork-plain
+                        time:   [2.3394 ms 2.3663 ms 2.3880 ms]
+Found 3 outliers among 30 measurements (10.00%)
+  2 (6.67%) low mild
+  1 (3.33%) high severe
+Benchmarking startup/1000-cmd/fork-aot
+Benchmarking startup/1000-cmd/fork-aot: Warming up for 2.0000 s
+Benchmarking startup/1000-cmd/fork-aot: Collecting 30 samples in estimated 14.843 s (930 iterations)
+Benchmarking startup/1000-cmd/fork-aot: Analyzing
+startup/1000-cmd/fork-aot
+                        time:   [14.215 ms 14.609 ms 15.025 ms]
+
+Benchmarking normal/subst/gnu
+Benchmarking normal/subst/gnu: Warming up for 3.0000 s
+Benchmarking normal/subst/gnu: Collecting 10 samples in estimated 19.431 s (165 iterations)
+Benchmarking normal/subst/gnu: Analyzing
+normal/subst/gnu        time:   [119.31 ms 120.50 ms 121.47 ms]
+                        thrpt:  [576.26 MiB/s 580.89 MiB/s 586.69 MiB/s]
+Benchmarking normal/subst/unified
+Benchmarking normal/subst/unified: Warming up for 3.0000 s
+Benchmarking normal/subst/unified: Collecting 10 samples in estimated 16.166 s (220 iterations)
+Benchmarking normal/subst/unified: Analyzing
+normal/subst/unified    time:   [73.901 ms 74.693 ms 75.305 ms]
+                        thrpt:  [929.55 MiB/s 937.17 MiB/s 947.22 MiB/s]
+Benchmarking normal/subst/fork-plain
+Benchmarking normal/subst/fork-plain: Warming up for 3.0000 s
+Benchmarking normal/subst/fork-plain: Collecting 10 samples in estimated 19.919 s (110 iterations)
+Benchmarking normal/subst/fork-plain: Analyzing
+normal/subst/fork-plain time:   [176.46 ms 177.41 ms 179.08 ms]
+                        thrpt:  [390.89 MiB/s 394.57 MiB/s 396.69 MiB/s]
+Benchmarking normal/subst/fork-aot
+Benchmarking normal/subst/fork-aot: Warming up for 3.0000 s
+Benchmarking normal/subst/fork-aot: Collecting 10 samples in estimated 15.587 s (110 iterations)
+Benchmarking normal/subst/fork-aot: Analyzing
+normal/subst/fork-aot   time:   [141.13 ms 141.73 ms 142.35 ms]
+                        thrpt:  [491.76 MiB/s 493.91 MiB/s 496.00 MiB/s]
+Found 1 outliers among 10 measurements (10.00%)
+  1 (10.00%) high mild
+Benchmarking normal/subst-g/gnu
+Benchmarking normal/subst-g/gnu: Warming up for 3.0000 s
+
+Warning: Unable to complete 10 samples in 15.0s. You may wish to increase target time to 23.2s or enable flat sampling.
+Benchmarking normal/subst-g/gnu: Collecting 10 samples in estimated 23.175 s (55 iterations)
+Benchmarking normal/subst-g/gnu: Analyzing
+normal/subst-g/gnu      time:   [415.75 ms 417.35 ms 419.42 ms]
+                        thrpt:  [166.90 MiB/s 167.72 MiB/s 168.37 MiB/s]
+Benchmarking normal/subst-g/unified
+Benchmarking normal/subst-g/unified: Warming up for 3.0000 s
+Benchmarking normal/subst-g/unified: Collecting 10 samples in estimated 17.967 s (110 iterations)
+Benchmarking normal/subst-g/unified: Analyzing
+normal/subst-g/unified  time:   [161.06 ms 162.26 ms 163.47 ms]
+                        thrpt:  [428.21 MiB/s 431.42 MiB/s 434.63 MiB/s]
+Found 3 outliers among 10 measurements (30.00%)
+  2 (20.00%) low mild
+  1 (10.00%) high mild
+Benchmarking normal/subst-g/fork-plain
+Benchmarking normal/subst-g/fork-plain: Warming up for 3.0000 s
+Benchmarking normal/subst-g/fork-plain: Collecting 10 samples in estimated 16.982 s (30 iterations)
+Benchmarking normal/subst-g/fork-plain: Analyzing
+normal/subst-g/fork-plain
+                        time:   [566.24 ms 570.04 ms 574.13 ms]
+                        thrpt:  [121.92 MiB/s 122.80 MiB/s 123.62 MiB/s]
+Benchmarking normal/subst-g/fork-aot
+Benchmarking normal/subst-g/fork-aot: Warming up for 3.0000 s
+
+Warning: Unable to complete 10 samples in 15.0s. You may wish to increase target time to 25.6s or enable flat sampling.
+Benchmarking normal/subst-g/fork-aot: Collecting 10 samples in estimated 25.574 s (55 iterations)
+Benchmarking normal/subst-g/fork-aot: Analyzing
+normal/subst-g/fork-aot time:   [464.21 ms 468.11 ms 469.94 ms]
+                        thrpt:  [148.96 MiB/s 149.54 MiB/s 150.79 MiB/s]
+Benchmarking normal/ere-groups/gnu
+Benchmarking normal/ere-groups/gnu: Warming up for 3.0000 s
+
+Warning: Unable to complete 10 samples in 15.0s. You may wish to increase target time to 45.8s.
+Benchmarking normal/ere-groups/gnu: Collecting 10 samples in estimated 45.796 s (10 iterations)
+Benchmarking normal/ere-groups/gnu: Analyzing
+normal/ere-groups/gnu   time:   [4.5676 s 4.6085 s 4.6449 s]
+                        thrpt:  [15.070 MiB/s 15.189 MiB/s 15.325 MiB/s]
+Found 3 outliers among 10 measurements (30.00%)
+  1 (10.00%) low severe
+  1 (10.00%) low mild
+  1 (10.00%) high mild
+Benchmarking normal/ere-groups/unified
+Benchmarking normal/ere-groups/unified: Warming up for 3.0000 s
+
+Warning: Unable to complete 10 samples in 15.0s. You may wish to increase target time to 46.1s.
+Benchmarking normal/ere-groups/unified: Collecting 10 samples in estimated 46.139 s (10 iterations)
+Benchmarking normal/ere-groups/unified: Analyzing
+normal/ere-groups/unified
+                        time:   [4.5687 s 4.6145 s 4.6532 s]
+                        thrpt:  [15.044 MiB/s 15.169 MiB/s 15.322 MiB/s]
+Found 2 outliers among 10 measurements (20.00%)
+  2 (20.00%) low mild
+Benchmarking normal/ere-groups/fork-plain
+Benchmarking normal/ere-groups/fork-plain: Warming up for 3.0000 s
+
+Warning: Unable to complete 10 samples in 15.0s. You may wish to increase target time to 49.2s.
+Benchmarking normal/ere-groups/fork-plain: Collecting 10 samples in estimated 49.185 s (10 iterations)
+Benchmarking normal/ere-groups/fork-plain: Analyzing
+normal/ere-groups/fork-plain
+                        time:   [4.9114 s 4.9587 s 5.0008 s]
+                        thrpt:  [13.998 MiB/s 14.117 MiB/s 14.252 MiB/s]
+Benchmarking normal/ere-groups/fork-aot
+Benchmarking normal/ere-groups/fork-aot: Warming up for 3.0000 s
+
+Warning: Unable to complete 10 samples in 15.0s. You may wish to increase target time to 47.7s.
+Benchmarking normal/ere-groups/fork-aot: Collecting 10 samples in estimated 47.682 s (10 iterations)
+Benchmarking normal/ere-groups/fork-aot: Analyzing
+normal/ere-groups/fork-aot
+                        time:   [4.7407 s 4.7785 s 4.8197 s]
+                        thrpt:  [14.524 MiB/s 14.649 MiB/s 14.766 MiB/s]
+Found 1 outliers among 10 measurements (10.00%)
+  1 (10.00%) high mild
+Benchmarking normal/backref/gnu
+Benchmarking normal/backref/gnu: Warming up for 3.0000 s
+
+Warning: Unable to complete 10 samples in 15.0s. You may wish to increase target time to 50.6s.
+Benchmarking normal/backref/gnu: Collecting 10 samples in estimated 50.649 s (10 iterations)
+Benchmarking normal/backref/gnu: Analyzing
+normal/backref/gnu      time:   [5.0064 s 5.0237 s 5.0507 s]
+                        thrpt:  [13.860 MiB/s 13.934 MiB/s 13.982 MiB/s]
+Found 1 outliers among 10 measurements (10.00%)
+  1 (10.00%) high severe
+Benchmarking normal/backref/unified
+Benchmarking normal/backref/unified: Warming up for 3.0000 s
+
+Warning: Unable to complete 10 samples in 15.0s. You may wish to increase target time to 50.4s.
+Benchmarking normal/backref/unified: Collecting 10 samples in estimated 50.386 s (10 iterations)
+Benchmarking normal/backref/unified: Analyzing
+normal/backref/unified  time:   [5.0701 s 5.1059 s 5.1398 s]
+                        thrpt:  [13.619 MiB/s 13.710 MiB/s 13.806 MiB/s]
+Benchmarking normal/backref/fork-plain
+Benchmarking normal/backref/fork-plain: Warming up for 3.0000 s
+
+Warning: Unable to complete 10 samples in 15.0s. You may wish to increase target time to 51.1s.
+Benchmarking normal/backref/fork-plain: Collecting 10 samples in estimated 51.100 s (10 iterations)
+Benchmarking normal/backref/fork-plain: Analyzing
+normal/backref/fork-plain
+                        time:   [5.1782 s 5.2145 s 5.2456 s]
+                        thrpt:  [13.345 MiB/s 13.424 MiB/s 13.518 MiB/s]
+Found 1 outliers among 10 measurements (10.00%)
+  1 (10.00%) low mild
+Benchmarking normal/backref/fork-aot
+Benchmarking normal/backref/fork-aot: Warming up for 3.0000 s
+
+Warning: Unable to complete 10 samples in 15.0s. You may wish to increase target time to 51.9s.
+Benchmarking normal/backref/fork-aot: Collecting 10 samples in estimated 51.889 s (10 iterations)
+Benchmarking normal/backref/fork-aot: Analyzing
+normal/backref/fork-aot time:   [5.0742 s 5.1100 s 5.1486 s]
+                        thrpt:  [13.596 MiB/s 13.699 MiB/s 13.795 MiB/s]
+Benchmarking normal/print-match/gnu
+Benchmarking normal/print-match/gnu: Warming up for 3.0000 s
+Benchmarking normal/print-match/gnu: Collecting 10 samples in estimated 18.267 s (220 iterations)
+Benchmarking normal/print-match/gnu: Analyzing
+normal/print-match/gnu  time:   [82.874 ms 83.195 ms 83.478 ms]
+                        thrpt:  [838.55 MiB/s 841.39 MiB/s 844.66 MiB/s]
+Benchmarking normal/print-match/unified
+Benchmarking normal/print-match/unified: Warming up for 3.0000 s
+Benchmarking normal/print-match/unified: Collecting 10 samples in estimated 15.784 s (330 iterations)
+Benchmarking normal/print-match/unified: Analyzing
+normal/print-match/unified
+                        time:   [47.782 ms 48.042 ms 48.399 ms]
+                        thrpt:  [1.4124 GiB/s 1.4229 GiB/s 1.4307 GiB/s]
+Found 2 outliers among 10 measurements (20.00%)
+  1 (10.00%) high mild
+  1 (10.00%) high severe
+Benchmarking normal/print-match/fork-plain
+Benchmarking normal/print-match/fork-plain: Warming up for 3.0000 s
+Benchmarking normal/print-match/fork-plain: Collecting 10 samples in estimated 17.474 s (220 iterations)
+Benchmarking normal/print-match/fork-plain: Analyzing
+normal/print-match/fork-plain
+                        time:   [78.999 ms 79.314 ms 79.875 ms]
+                        thrpt:  [876.37 MiB/s 882.57 MiB/s 886.09 MiB/s]
+Found 1 outliers among 10 measurements (10.00%)
+  1 (10.00%) high mild
+Benchmarking normal/print-match/fork-aot
+Benchmarking normal/print-match/fork-aot: Warming up for 3.0000 s
+Benchmarking normal/print-match/fork-aot: Collecting 10 samples in estimated 17.402 s (220 iterations)
+Benchmarking normal/print-match/fork-aot: Analyzing
+normal/print-match/fork-aot
+                        time:   [78.573 ms 78.943 ms 79.324 ms]
+                        thrpt:  [882.45 MiB/s 886.71 MiB/s 890.89 MiB/s]
+Benchmarking normal/y/gnu
+Benchmarking normal/y/gnu: Warming up for 3.0000 s
+Benchmarking normal/y/gnu: Collecting 10 samples in estimated 28.788 s (20 iterations)
+Benchmarking normal/y/gnu: Analyzing
+normal/y/gnu            time:   [1.4140 s 1.4255 s 1.4363 s]
+                        thrpt:  [48.735 MiB/s 49.104 MiB/s 49.506 MiB/s]
+Benchmarking normal/y/unified
+Benchmarking normal/y/unified: Warming up for 3.0000 s
+Benchmarking normal/y/unified: Collecting 10 samples in estimated 15.629 s (275 iterations)
+Benchmarking normal/y/unified: Analyzing
+normal/y/unified        time:   [56.303 ms 56.456 ms 56.577 ms]
+                        thrpt:  [1.2083 GiB/s 1.2108 GiB/s 1.2141 GiB/s]
+Benchmarking normal/y/fork-plain
+Benchmarking normal/y/fork-plain: Warming up for 3.0000 s
+Benchmarking normal/y/fork-plain: Collecting 10 samples in estimated 16.443 s (20 iterations)
+Benchmarking normal/y/fork-plain: Analyzing
+normal/y/fork-plain     time:   [796.79 ms 811.04 ms 823.44 ms]
+                        thrpt:  [85.009 MiB/s 86.309 MiB/s 87.853 MiB/s]
+Found 1 outliers among 10 measurements (10.00%)
+  1 (10.00%) low mild
+Benchmarking normal/y/fork-aot
+Benchmarking normal/y/fork-aot: Warming up for 3.0000 s
+Benchmarking normal/y/fork-aot: Collecting 10 samples in estimated 20.356 s (165 iterations)
+Benchmarking normal/y/fork-aot: Analyzing
+normal/y/fork-aot       time:   [124.58 ms 124.90 ms 125.43 ms]
+                        thrpt:  [558.06 MiB/s 560.43 MiB/s 561.90 MiB/s]
+Found 3 outliers among 10 measurements (30.00%)
+  2 (20.00%) low mild
+  1 (10.00%) high severe
+Benchmarking normal/300-addresses/gnu
+Benchmarking normal/300-addresses/gnu: Warming up for 3.0000 s
+Benchmarking normal/300-addresses/gnu: Collecting 10 samples in estimated 16.683 s (30 iterations)
+Benchmarking normal/300-addresses/gnu: Analyzing
+normal/300-addresses/gnu
+                        time:   [557.67 ms 561.83 ms 565.95 ms]
+                        thrpt:  [123.68 MiB/s 124.59 MiB/s 125.52 MiB/s]
+Benchmarking normal/300-addresses/unified
+Benchmarking normal/300-addresses/unified: Warming up for 3.0000 s
+Benchmarking normal/300-addresses/unified: Collecting 10 samples in estimated 21.165 s (165 iterations)
+Benchmarking normal/300-addresses/unified: Analyzing
+normal/300-addresses/unified
+                        time:   [127.35 ms 128.44 ms 129.15 ms]
+                        thrpt:  [542.00 MiB/s 545.00 MiB/s 549.68 MiB/s]
+Benchmarking normal/300-addresses/fork-plain
+Benchmarking normal/300-addresses/fork-plain: Warming up for 3.0000 s
+Benchmarking normal/300-addresses/fork-plain: Collecting 10 samples in estimated 16.150 s (20 iterations)
+Benchmarking normal/300-addresses/fork-plain: Analyzing
+normal/300-addresses/fork-plain
+                        time:   [817.33 ms 821.13 ms 823.77 ms]
+                        thrpt:  [84.975 MiB/s 85.248 MiB/s 85.645 MiB/s]
+Found 2 outliers among 10 measurements (20.00%)
+  1 (10.00%) low severe
+  1 (10.00%) high mild
+Benchmarking normal/300-addresses/fork-aot
+Benchmarking normal/300-addresses/fork-aot: Warming up for 3.0000 s
+Benchmarking normal/300-addresses/fork-aot: Collecting 10 samples in estimated 17.151 s (110 iterations)
+Benchmarking normal/300-addresses/fork-aot: Analyzing
+normal/300-addresses/fork-aot
+                        time:   [157.96 ms 158.67 ms 159.99 ms]
+                        thrpt:  [437.52 MiB/s 441.15 MiB/s 443.16 MiB/s]
+Benchmarking normal/x-chain-50/gnu
+Benchmarking normal/x-chain-50/gnu: Warming up for 3.0000 s
+
+Warning: Unable to complete 10 samples in 15.0s. You may wish to increase target time to 16.5s or enable flat sampling.
+Benchmarking normal/x-chain-50/gnu: Collecting 10 samples in estimated 16.510 s (55 iterations)
+Benchmarking normal/x-chain-50/gnu: Analyzing
+normal/x-chain-50/gnu   time:   [298.01 ms 299.60 ms 301.31 ms]
+                        thrpt:  [232.32 MiB/s 233.65 MiB/s 234.89 MiB/s]
+Benchmarking normal/x-chain-50/unified
+Benchmarking normal/x-chain-50/unified: Warming up for 3.0000 s
+Benchmarking normal/x-chain-50/unified: Collecting 10 samples in estimated 20.736 s (110 iterations)
+Benchmarking normal/x-chain-50/unified: Analyzing
+normal/x-chain-50/unified
+                        time:   [187.67 ms 187.90 ms 188.35 ms]
+                        thrpt:  [371.65 MiB/s 372.55 MiB/s 373.00 MiB/s]
+Found 2 outliers among 10 measurements (20.00%)
+  1 (10.00%) high mild
+  1 (10.00%) high severe
+Benchmarking normal/x-chain-50/fork-plain
+Benchmarking normal/x-chain-50/fork-plain: Warming up for 3.0000 s
+
+Warning: Unable to complete 10 samples in 15.0s. You may wish to increase target time to 16.1s or enable flat sampling.
+Benchmarking normal/x-chain-50/fork-plain: Collecting 10 samples in estimated 16.147 s (55 iterations)
+Benchmarking normal/x-chain-50/fork-plain: Analyzing
+normal/x-chain-50/fork-plain
+                        time:   [293.75 ms 295.54 ms 298.27 ms]
+                        thrpt:  [234.69 MiB/s 236.85 MiB/s 238.30 MiB/s]
+Benchmarking normal/x-chain-50/fork-aot
+Benchmarking normal/x-chain-50/fork-aot: Warming up for 3.0000 s
+Benchmarking normal/x-chain-50/fork-aot: Collecting 10 samples in estimated 18.070 s (20 iterations)
+Benchmarking normal/x-chain-50/fork-aot: Analyzing
+normal/x-chain-50/fork-aot
+                        time:   [903.01 ms 903.66 ms 904.48 ms]
+                        thrpt:  [77.392 MiB/s 77.463 MiB/s 77.519 MiB/s]
+Found 1 outliers among 10 measurements (10.00%)
+  1 (10.00%) high severe
+Benchmarking normal/hold-append/gnu
+Benchmarking normal/hold-append/gnu: Warming up for 3.0000 s
+Benchmarking normal/hold-append/gnu: Collecting 10 samples in estimated 15.622 s (110 iterations)
+Benchmarking normal/hold-append/gnu: Analyzing
+normal/hold-append/gnu  time:   [142.26 ms 142.72 ms 143.08 ms]
+                        thrpt:  [489.22 MiB/s 490.48 MiB/s 492.06 MiB/s]
+Benchmarking normal/hold-append/unified
+Benchmarking normal/hold-append/unified: Warming up for 3.0000 s
+Benchmarking normal/hold-append/unified: Collecting 10 samples in estimated 18.370 s (220 iterations)
+Benchmarking normal/hold-append/unified: Analyzing
+normal/hold-append/unified
+                        time:   [82.838 ms 83.025 ms 83.249 ms]
+                        thrpt:  [840.85 MiB/s 843.12 MiB/s 845.02 MiB/s]
+Found 2 outliers among 10 measurements (20.00%)
+  1 (10.00%) low severe
+  1 (10.00%) high mild
+Benchmarking normal/hold-append/fork-plain
+Benchmarking normal/hold-append/fork-plain: Warming up for 3.0000 s
+Benchmarking normal/hold-append/fork-plain: Collecting 10 samples in estimated 19.175 s (110 iterations)
+Benchmarking normal/hold-append/fork-plain: Analyzing
+normal/hold-append/fork-plain
+                        time:   [174.32 ms 174.91 ms 175.53 ms]
+                        thrpt:  [398.80 MiB/s 400.21 MiB/s 401.56 MiB/s]
+Benchmarking normal/hold-append/fork-aot
+Benchmarking normal/hold-append/fork-aot: Warming up for 3.0000 s
+Benchmarking normal/hold-append/fork-aot: Collecting 10 samples in estimated 18.571 s (110 iterations)
+Benchmarking normal/hold-append/fork-aot: Analyzing
+normal/hold-append/fork-aot
+                        time:   [168.03 ms 168.51 ms 168.94 ms]
+                        thrpt:  [414.34 MiB/s 415.40 MiB/s 416.60 MiB/s]
+Found 1 outliers among 10 measurements (10.00%)
+  1 (10.00%) low mild
+Benchmarking normal/join-loop/gnu
+Benchmarking normal/join-loop/gnu: Warming up for 3.0000 s
+Benchmarking normal/join-loop/gnu: Collecting 10 samples in estimated 17.631 s (330 iterations)
+Benchmarking normal/join-loop/gnu: Analyzing
+normal/join-loop/gnu    time:   [53.400 ms 53.608 ms 53.830 ms]
+                        thrpt:  [1.2699 GiB/s 1.2752 GiB/s 1.2801 GiB/s]
+Found 1 outliers among 10 measurements (10.00%)
+  1 (10.00%) high mild
+Benchmarking normal/join-loop/unified
+Benchmarking normal/join-loop/unified: Warming up for 3.0000 s
+Benchmarking normal/join-loop/unified: Collecting 10 samples in estimated 15.325 s (330 iterations)
+Benchmarking normal/join-loop/unified: Analyzing
+normal/join-loop/unified
+                        time:   [45.243 ms 45.405 ms 45.592 ms]
+                        thrpt:  [1.4994 GiB/s 1.5055 GiB/s 1.5109 GiB/s]
+Benchmarking normal/join-loop/fork-plain
+Benchmarking normal/join-loop/fork-plain: Warming up for 3.0000 s
+Benchmarking normal/join-loop/fork-plain: Collecting 10 samples in estimated 16.743 s (275 iterations)
+Benchmarking normal/join-loop/fork-plain: Analyzing
+normal/join-loop/fork-plain
+                        time:   [60.973 ms 61.231 ms 61.546 ms]
+                        thrpt:  [1.1107 GiB/s 1.1164 GiB/s 1.1211 GiB/s]
+Found 1 outliers among 10 measurements (10.00%)
+  1 (10.00%) high severe
+Benchmarking normal/join-loop/fork-aot
+Benchmarking normal/join-loop/fork-aot: Warming up for 3.0000 s
+Benchmarking normal/join-loop/fork-aot: Collecting 10 samples in estimated 17.033 s (275 iterations)
+Benchmarking normal/join-loop/fork-aot: Analyzing
+normal/join-loop/fork-aot
+                        time:   [62.108 ms 62.335 ms 62.629 ms]
+                        thrpt:  [1.0915 GiB/s 1.0966 GiB/s 1.1006 GiB/s]
+
+Benchmarking normal-small-lines/subst-nomatch/gnu
+Benchmarking normal-small-lines/subst-nomatch/gnu: Warming up for 3.0000 s
+
+Warning: Unable to complete 20 samples in 5.0s. You may wish to increase target time to 9.5s, enable flat sampling, or reduce sample count to 10.
+Benchmarking normal-small-lines/subst-nomatch/gnu: Collecting 20 samples in estimated 9.4964 s (210 iterations)
+Benchmarking normal-small-lines/subst-nomatch/gnu: Analyzing
+normal-small-lines/subst-nomatch/gnu
+                        time:   [44.788 ms 45.027 ms 45.352 ms]
+                        thrpt:  [144.86 MiB/s 145.91 MiB/s 146.69 MiB/s]
+Found 2 outliers among 20 measurements (10.00%)
+  2 (10.00%) high mild
+Benchmarking normal-small-lines/subst-nomatch/unified
+Benchmarking normal-small-lines/subst-nomatch/unified: Warming up for 3.0000 s
+Benchmarking normal-small-lines/subst-nomatch/unified: Collecting 20 samples in estimated 5.3053 s (2940 iterations)
+Benchmarking normal-small-lines/subst-nomatch/unified: Analyzing
+normal-small-lines/subst-nomatch/unified
+                        time:   [1.8429 ms 1.8522 ms 1.8605 ms]
+                        thrpt:  [3.4484 GiB/s 3.4639 GiB/s 3.4814 GiB/s]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) low mild
+Benchmarking normal-small-lines/subst-nomatch/fork-plain
+Benchmarking normal-small-lines/subst-nomatch/fork-plain: Warming up for 3.0000 s
+Benchmarking normal-small-lines/subst-nomatch/fork-plain: Collecting 20 samples in estimated 5.1974 s (2940 iterations)
+Benchmarking normal-small-lines/subst-nomatch/fork-plain: Analyzing
+normal-small-lines/subst-nomatch/fork-plain
+                        time:   [1.7835 ms 1.8045 ms 1.8245 ms]
+                        thrpt:  [3.5165 GiB/s 3.5555 GiB/s 3.5973 GiB/s]
+Found 2 outliers among 20 measurements (10.00%)
+  2 (10.00%) low mild
+Benchmarking normal-small-lines/subst-nomatch/fork-aot
+Benchmarking normal-small-lines/subst-nomatch/fork-aot: Warming up for 3.0000 s
+Benchmarking normal-small-lines/subst-nomatch/fork-aot: Collecting 20 samples in estimated 5.2586 s (840 iterations)
+Benchmarking normal-small-lines/subst-nomatch/fork-aot: Analyzing
+normal-small-lines/subst-nomatch/fork-aot
+                        time:   [6.4115 ms 6.5075 ms 6.5986 ms]
+                        thrpt:  [995.63 MiB/s 1009.6 MiB/s 1.0007 GiB/s]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) low severe
+Benchmarking normal-small-lines/subst-digit/gnu
+Benchmarking normal-small-lines/subst-digit/gnu: Warming up for 3.0000 s
+Benchmarking normal-small-lines/subst-digit/gnu: Collecting 20 samples in estimated 5.1943 s (60 iterations)
+Benchmarking normal-small-lines/subst-digit/gnu: Analyzing
+normal-small-lines/subst-digit/gnu
+                        time:   [85.329 ms 85.666 ms 86.031 ms]
+                        thrpt:  [76.365 MiB/s 76.690 MiB/s 76.993 MiB/s]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high mild
+Benchmarking normal-small-lines/subst-digit/unified
+Benchmarking normal-small-lines/subst-digit/unified: Warming up for 3.0000 s
+
+Warning: Unable to complete 20 samples in 5.0s. You may wish to increase target time to 8.0s, enable flat sampling, or reduce sample count to 10.
+Benchmarking normal-small-lines/subst-digit/unified: Collecting 20 samples in estimated 8.0112 s (210 iterations)
+Benchmarking normal-small-lines/subst-digit/unified: Analyzing
+normal-small-lines/subst-digit/unified
+                        time:   [38.208 ms 38.560 ms 39.054 ms]
+                        thrpt:  [168.22 MiB/s 170.38 MiB/s 171.95 MiB/s]
+Benchmarking normal-small-lines/subst-digit/fork-plain
+Benchmarking normal-small-lines/subst-digit/fork-plain: Warming up for 3.0000 s
+Benchmarking normal-small-lines/subst-digit/fork-plain: Collecting 20 samples in estimated 5.0073 s (60 iterations)
+Benchmarking normal-small-lines/subst-digit/fork-plain: Analyzing
+normal-small-lines/subst-digit/fork-plain
+                        time:   [81.724 ms 82.599 ms 83.570 ms]
+                        thrpt:  [78.614 MiB/s 79.538 MiB/s 80.390 MiB/s]
+Benchmarking normal-small-lines/subst-digit/fork-aot
+Benchmarking normal-small-lines/subst-digit/fork-aot: Warming up for 3.0000 s
+Benchmarking normal-small-lines/subst-digit/fork-aot: Collecting 20 samples in estimated 6.4874 s (80 iterations)
+Benchmarking normal-small-lines/subst-digit/fork-aot: Analyzing
+normal-small-lines/subst-digit/fork-aot
+                        time:   [80.867 ms 81.695 ms 82.665 ms]
+                        thrpt:  [79.474 MiB/s 80.418 MiB/s 81.242 MiB/s]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high mild
+Benchmarking normal-small-lines/delete-match/gnu
+Benchmarking normal-small-lines/delete-match/gnu: Warming up for 3.0000 s
+Benchmarking normal-small-lines/delete-match/gnu: Collecting 20 samples in estimated 5.4499 s (100 iterations)
+Benchmarking normal-small-lines/delete-match/gnu: Analyzing
+normal-small-lines/delete-match/gnu
+                        time:   [54.101 ms 54.625 ms 55.217 ms]
+                        thrpt:  [118.98 MiB/s 120.27 MiB/s 121.43 MiB/s]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high mild
+Benchmarking normal-small-lines/delete-match/unified
+Benchmarking normal-small-lines/delete-match/unified: Warming up for 3.0000 s
+
+Warning: Unable to complete 20 samples in 5.0s. You may wish to increase target time to 5.3s, enable flat sampling, or reduce sample count to 10.
+Benchmarking normal-small-lines/delete-match/unified: Collecting 20 samples in estimated 5.3087 s (210 iterations)
+Benchmarking normal-small-lines/delete-match/unified: Analyzing
+normal-small-lines/delete-match/unified
+                        time:   [24.671 ms 25.229 ms 25.831 ms]
+                        thrpt:  [254.33 MiB/s 260.40 MiB/s 266.29 MiB/s]
+Benchmarking normal-small-lines/delete-match/fork-plain
+Benchmarking normal-small-lines/delete-match/fork-plain: Warming up for 3.0000 s
+Benchmarking normal-small-lines/delete-match/fork-plain: Collecting 20 samples in estimated 5.9228 s (100 iterations)
+Benchmarking normal-small-lines/delete-match/fork-plain: Analyzing
+normal-small-lines/delete-match/fork-plain
+                        time:   [58.903 ms 59.389 ms 59.911 ms]
+                        thrpt:  [109.66 MiB/s 110.62 MiB/s 111.53 MiB/s]
+Benchmarking normal-small-lines/delete-match/fork-aot
+Benchmarking normal-small-lines/delete-match/fork-aot: Warming up for 3.0000 s
+Benchmarking normal-small-lines/delete-match/fork-aot: Collecting 20 samples in estimated 5.2323 s (100 iterations)
+Benchmarking normal-small-lines/delete-match/fork-aot: Analyzing
+normal-small-lines/delete-match/fork-aot
+                        time:   [51.390 ms 51.724 ms 52.077 ms]
+                        thrpt:  [126.16 MiB/s 127.01 MiB/s 127.84 MiB/s]
+Benchmarking normal-small-lines/addresses/gnu
+Benchmarking normal-small-lines/addresses/gnu: Warming up for 3.0000 s
+Benchmarking normal-small-lines/addresses/gnu: Collecting 20 samples in estimated 9.3924 s (420 iterations)
+Benchmarking normal-small-lines/addresses/gnu: Analyzing
+normal-small-lines/addresses/gnu
+                        time:   [22.973 ms 23.268 ms 23.473 ms]
+                        thrpt:  [279.88 MiB/s 282.36 MiB/s 285.98 MiB/s]
+Benchmarking normal-small-lines/addresses/unified
+Benchmarking normal-small-lines/addresses/unified: Warming up for 3.0000 s
+Benchmarking normal-small-lines/addresses/unified: Collecting 20 samples in estimated 9.0539 s (420 iterations)
+Benchmarking normal-small-lines/addresses/unified: Analyzing
+normal-small-lines/addresses/unified
+                        time:   [21.059 ms 21.180 ms 21.344 ms]
+                        thrpt:  [307.81 MiB/s 310.19 MiB/s 311.97 MiB/s]
+Found 5 outliers among 20 measurements (25.00%)
+  1 (5.00%) low mild
+  2 (10.00%) high mild
+  2 (10.00%) high severe
+Benchmarking normal-small-lines/addresses/fork-plain
+Benchmarking normal-small-lines/addresses/fork-plain: Warming up for 3.0000 s
+
+Warning: Unable to complete 20 samples in 5.0s. You may wish to increase target time to 7.2s, enable flat sampling, or reduce sample count to 10.
+Benchmarking normal-small-lines/addresses/fork-plain: Collecting 20 samples in estimated 7.2149 s (210 iterations)
+Benchmarking normal-small-lines/addresses/fork-plain: Analyzing
+normal-small-lines/addresses/fork-plain
+                        time:   [33.456 ms 34.124 ms 34.672 ms]
+                        thrpt:  [189.48 MiB/s 192.52 MiB/s 196.37 MiB/s]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high mild
+Benchmarking normal-small-lines/addresses/fork-aot
+Benchmarking normal-small-lines/addresses/fork-aot: Warming up for 3.0000 s
+
+Warning: Unable to complete 20 samples in 5.0s. You may wish to increase target time to 6.4s, enable flat sampling, or reduce sample count to 10.
+Benchmarking normal-small-lines/addresses/fork-aot: Collecting 20 samples in estimated 6.3929 s (210 iterations)
+Benchmarking normal-small-lines/addresses/fork-aot: Analyzing
+normal-small-lines/addresses/fork-aot
+                        time:   [30.481 ms 30.833 ms 31.314 ms]
+                        thrpt:  [209.80 MiB/s 213.08 MiB/s 215.54 MiB/s]
+Found 2 outliers among 20 measurements (10.00%)
+  2 (10.00%) high mild
+
+Benchmarking steady/regex/gnu/1048576
+Benchmarking steady/regex/gnu/1048576: Warming up for 1.0000 ms
+Benchmarking steady/regex/gnu/1048576: Collecting 10 samples in estimated 1.3901 s (30 iterations)
+Benchmarking steady/regex/gnu/1048576: Analyzing
+steady/regex/gnu/1048576
+                        time:   [44.761 ms 45.494 ms 46.488 ms]
+                        thrpt:  [21.512 MiB/s 21.982 MiB/s 22.342 MiB/s]
+Found 2 outliers among 10 measurements (20.00%)
+  1 (10.00%) low mild
+  1 (10.00%) high severe
+Benchmarking steady/regex/unified/1048576
+Benchmarking steady/regex/unified/1048576: Warming up for 1.0000 ms
+Benchmarking steady/regex/unified/1048576: Collecting 10 samples in estimated 1.1586 s (30 iterations)
+Benchmarking steady/regex/unified/1048576: Analyzing
+steady/regex/unified/1048576
+                        time:   [35.988 ms 36.385 ms 36.929 ms]
+                        thrpt:  [27.080 MiB/s 27.486 MiB/s 27.789 MiB/s]
+Found 2 outliers among 10 measurements (20.00%)
+  2 (20.00%) high severe
+Benchmarking steady/regex/fork-plain/1048576
+Benchmarking steady/regex/fork-plain/1048576: Warming up for 1.0000 ms
+Benchmarking steady/regex/fork-plain/1048576: Collecting 10 samples in estimated 1.1432 s (20 iterations)
+Benchmarking steady/regex/fork-plain/1048576: Analyzing
+steady/regex/fork-plain/1048576
+                        time:   [55.786 ms 55.975 ms 56.165 ms]
+                        thrpt:  [17.806 MiB/s 17.866 MiB/s 17.927 MiB/s]
+Found 1 outliers among 10 measurements (10.00%)
+  1 (10.00%) high mild
+Benchmarking steady/regex/fork-aot/1048576
+Benchmarking steady/regex/fork-aot/1048576: Warming up for 1.0000 ms
+Benchmarking steady/regex/fork-aot/1048576: Collecting 10 samples in estimated 1.1614 s (20 iterations)
+Benchmarking steady/regex/fork-aot/1048576: Analyzing
+steady/regex/fork-aot/1048576
+                        time:   [55.302 ms 57.108 ms 59.332 ms]
+                        thrpt:  [16.855 MiB/s 17.512 MiB/s 18.084 MiB/s]
+Found 1 outliers among 10 measurements (10.00%)
+  1 (10.00%) high mild
+Benchmarking steady/regex/gnu/104857600
+Benchmarking steady/regex/gnu/104857600: Warming up for 1.0000 ms
+
+Warning: Unable to complete 10 samples in 1.0s. You may wish to increase target time to 45.0s.
+Benchmarking steady/regex/gnu/104857600: Collecting 10 samples in estimated 44.993 s (10 iterations)
+Benchmarking steady/regex/gnu/104857600: Analyzing
+steady/regex/gnu/104857600
+                        time:   [4.4775 s 4.4902 s 4.5039 s]
+                        thrpt:  [22.203 MiB/s 22.271 MiB/s 22.334 MiB/s]
+Benchmarking steady/regex/unified/104857600
+Benchmarking steady/regex/unified/104857600: Warming up for 1.0000 ms
+
+Warning: Unable to complete 10 samples in 1.0s. You may wish to increase target time to 35.8s.
+Benchmarking steady/regex/unified/104857600: Collecting 10 samples in estimated 35.840 s (10 iterations)
+Benchmarking steady/regex/unified/104857600: Analyzing
+steady/regex/unified/104857600
+                        time:   [3.4993 s 3.5208 s 3.5430 s]
+                        thrpt:  [28.225 MiB/s 28.402 MiB/s 28.577 MiB/s]
+Benchmarking steady/regex/fork-plain/104857600
+Benchmarking steady/regex/fork-plain/104857600: Warming up for 1.0000 ms
+
+Warning: Unable to complete 10 samples in 1.0s. You may wish to increase target time to 54.9s.
+Benchmarking steady/regex/fork-plain/104857600: Collecting 10 samples in estimated 54.854 s (10 iterations)
+Benchmarking steady/regex/fork-plain/104857600: Analyzing
+steady/regex/fork-plain/104857600
+                        time:   [5.4218 s 5.4599 s 5.4905 s]
+                        thrpt:  [18.213 MiB/s 18.315 MiB/s 18.444 MiB/s]
+Found 2 outliers among 10 measurements (20.00%)
+  2 (20.00%) low severe
+Benchmarking steady/regex/fork-aot/104857600
+Benchmarking steady/regex/fork-aot/104857600: Warming up for 1.0000 ms
+
+Warning: Unable to complete 10 samples in 1.0s. You may wish to increase target time to 52.1s.
+Benchmarking steady/regex/fork-aot/104857600: Collecting 10 samples in estimated 52.059 s (10 iterations)
+Benchmarking steady/regex/fork-aot/104857600: Analyzing
+steady/regex/fork-aot/104857600
+                        time:   [5.2710 s 5.2912 s 5.3102 s]
+                        thrpt:  [18.832 MiB/s 18.899 MiB/s 18.972 MiB/s]
+Benchmarking steady/regex/gnu/1073741824
+Benchmarking steady/regex/gnu/1073741824: Warming up for 1.0000 ms
+
+Warning: Unable to complete 10 samples in 1.0s. You may wish to increase target time to 455.2s.
+Benchmarking steady/regex/gnu/1073741824: Collecting 10 samples in estimated 455.19 s (10 iterations)
+Benchmarking steady/regex/gnu/1073741824: Analyzing
+steady/regex/gnu/1073741824
+                        time:   [45.414 s 45.725 s 46.049 s]
+                        thrpt:  [22.237 MiB/s 22.395 MiB/s 22.548 MiB/s]
+Found 1 outliers among 10 measurements (10.00%)
+  1 (10.00%) high mild
+Benchmarking steady/regex/unified/1073741824
+Benchmarking steady/regex/unified/1073741824: Warming up for 1.0000 ms
+
+Warning: Unable to complete 10 samples in 1.0s. You may wish to increase target time to 363.9s.
+Benchmarking steady/regex/unified/1073741824: Collecting 10 samples in estimated 363.88 s (10 iterations)
+Benchmarking steady/regex/unified/1073741824: Analyzing
+steady/regex/unified/1073741824
+                        time:   [36.363 s 36.483 s 36.597 s]
+                        thrpt:  [27.981 MiB/s 28.068 MiB/s 28.160 MiB/s]
+Benchmarking steady/regex/fork-plain/1073741824
+Benchmarking steady/regex/fork-plain/1073741824: Warming up for 1.0000 ms
+
+Warning: Unable to complete 10 samples in 1.0s. You may wish to increase target time to 550.4s.
+Benchmarking steady/regex/fork-plain/1073741824: Collecting 10 samples in estimated 550.40 s (10 iterations)
+Benchmarking steady/regex/fork-plain/1073741824: Analyzing
+steady/regex/fork-plain/1073741824
+                        time:   [55.681 s 55.840 s 55.993 s]
+                        thrpt:  [18.288 MiB/s 18.338 MiB/s 18.390 MiB/s]
+Benchmarking steady/regex/fork-aot/1073741824
+Benchmarking steady/regex/fork-aot/1073741824: Warming up for 1.0000 ms
+
+Warning: Unable to complete 10 samples in 1.0s. You may wish to increase target time to 538.5s.
+Benchmarking steady/regex/fork-aot/1073741824: Collecting 10 samples in estimated 538.53 s (10 iterations)
+Benchmarking steady/regex/fork-aot/1073741824: Analyzing
+steady/regex/fork-aot/1073741824
+                        time:   [53.303 s 53.669 s 54.067 s]
+                        thrpt:  [18.939 MiB/s 19.080 MiB/s 19.211 MiB/s]
+Benchmarking steady/regex/gnu/2147483648
+Benchmarking steady/regex/gnu/2147483648: Warming up for 1.0000 ms
+
+Warning: Unable to complete 10 samples in 1.0s. You may wish to increase target time to 919.4s.
+Benchmarking steady/regex/gnu/2147483648: Collecting 10 samples in estimated 919.37 s (10 iterations)
+Benchmarking steady/regex/gnu/2147483648: Analyzing
+steady/regex/gnu/2147483648
+                        time:   [90.946 s 91.507 s 92.069 s]
+                        thrpt:  [22.244 MiB/s 22.381 MiB/s 22.519 MiB/s]
+Benchmarking steady/regex/unified/2147483648
+Benchmarking steady/regex/unified/2147483648: Warming up for 1.0000 ms
+
+Warning: Unable to complete 10 samples in 1.0s. You may wish to increase target time to 736.7s.
+Benchmarking steady/regex/unified/2147483648: Collecting 10 samples in estimated 736.72 s (10 iterations)
+Benchmarking steady/regex/unified/2147483648: Analyzing
+steady/regex/unified/2147483648
+                        time:   [72.205 s 72.631 s 73.017 s]
+                        thrpt:  [28.048 MiB/s 28.197 MiB/s 28.364 MiB/s]
+Found 3 outliers among 10 measurements (30.00%)
+  2 (20.00%) low mild
+  1 (10.00%) high mild
+Benchmarking steady/regex/fork-plain/2147483648
+Benchmarking steady/regex/fork-plain/2147483648: Warming up for 1.0000 ms
+
+Warning: Unable to complete 10 samples in 1.0s. You may wish to increase target time to 1109.9s.
+Benchmarking steady/regex/fork-plain/2147483648: Collecting 10 samples in estimated 1109.9 s (10 iterations)
+Benchmarking steady/regex/fork-plain/2147483648: Analyzing
+steady/regex/fork-plain/2147483648
+                        time:   [111.32 s 111.78 s 112.48 s]
+                        thrpt:  [18.208 MiB/s 18.321 MiB/s 18.398 MiB/s]
+Found 1 outliers among 10 measurements (10.00%)
+  1 (10.00%) high severe
+Benchmarking steady/regex/fork-aot/2147483648
+Benchmarking steady/regex/fork-aot/2147483648: Warming up for 1.0000 ms
+
+Warning: Unable to complete 10 samples in 1.0s. You may wish to increase target time to 1099.4s.
+Benchmarking steady/regex/fork-aot/2147483648: Collecting 10 samples in estimated 1099.4 s (10 iterations)
+Benchmarking steady/regex/fork-aot/2147483648: Analyzing
+steady/regex/fork-aot/2147483648
+                        time:   [106.75 s 107.04 s 107.34 s]
+                        thrpt:  [19.080 MiB/s 19.133 MiB/s 19.185 MiB/s]
+
+Benchmarking steady/no-regex/gnu/1048576
+Benchmarking steady/no-regex/gnu/1048576: Warming up for 1.0000 ms
+
+Warning: Unable to complete 10 samples in 1.0s. You may wish to increase target time to 1.0s or enable flat sampling.
+Benchmarking steady/no-regex/gnu/1048576: Collecting 10 samples in estimated 1.0354 s (55 iterations)
+Benchmarking steady/no-regex/gnu/1048576: Analyzing
+steady/no-regex/gnu/1048576
+                        time:   [15.120 ms 15.713 ms 16.111 ms]
+                        thrpt:  [62.074 MiB/s 63.644 MiB/s 66.143 MiB/s]
+Found 3 outliers among 10 measurements (30.00%)
+  1 (10.00%) low severe
+  1 (10.00%) high mild
+  1 (10.00%) high severe
+Benchmarking steady/no-regex/unified/1048576
+Benchmarking steady/no-regex/unified/1048576: Warming up for 1.0000 ms
+Benchmarking steady/no-regex/unified/1048576: Collecting 10 samples in estimated 1.0575 s (275 iterations)
+Benchmarking steady/no-regex/unified/1048576: Analyzing
+steady/no-regex/unified/1048576
+                        time:   [3.8175 ms 3.9213 ms 3.9820 ms]
+                        thrpt:  [251.14 MiB/s 255.03 MiB/s 261.97 MiB/s]
+Benchmarking steady/no-regex/fork-plain/1048576
+Benchmarking steady/no-regex/fork-plain/1048576: Warming up for 1.0000 ms
+Benchmarking steady/no-regex/fork-plain/1048576: Collecting 10 samples in estimated 1.4084 s (110 iterations)
+Benchmarking steady/no-regex/fork-plain/1048576: Analyzing
+steady/no-regex/fork-plain/1048576
+                        time:   [15.259 ms 15.583 ms 15.824 ms]
+                        thrpt:  [63.199 MiB/s 64.177 MiB/s 65.539 MiB/s]
+Benchmarking steady/no-regex/fork-aot/1048576
+Benchmarking steady/no-regex/fork-aot/1048576: Warming up for 1.0000 ms
+Benchmarking steady/no-regex/fork-aot/1048576: Collecting 10 samples in estimated 1.3106 s (220 iterations)
+Benchmarking steady/no-regex/fork-aot/1048576: Analyzing
+steady/no-regex/fork-aot/1048576
+                        time:   [7.8809 ms 8.0064 ms 8.1129 ms]
+                        thrpt:  [123.27 MiB/s 124.91 MiB/s 126.90 MiB/s]
+Found 1 outliers among 10 measurements (10.00%)
+  1 (10.00%) low mild
+Benchmarking steady/no-regex/gnu/104857600
+Benchmarking steady/no-regex/gnu/104857600: Warming up for 1.0000 ms
+
+Warning: Unable to complete 10 samples in 1.0s. You may wish to increase target time to 13.0s.
+Benchmarking steady/no-regex/gnu/104857600: Collecting 10 samples in estimated 12.994 s (10 iterations)
+Benchmarking steady/no-regex/gnu/104857600: Analyzing
+steady/no-regex/gnu/104857600
+                        time:   [1.2746 s 1.2916 s 1.3088 s]
+                        thrpt:  [76.408 MiB/s 77.426 MiB/s 78.454 MiB/s]
+Benchmarking steady/no-regex/unified/104857600
+Benchmarking steady/no-regex/unified/104857600: Warming up for 1.0000 ms
+
+Warning: Unable to complete 10 samples in 1.0s. You may wish to increase target time to 1.8s.
+Benchmarking steady/no-regex/unified/104857600: Collecting 10 samples in estimated 1.8337 s (10 iterations)
+Benchmarking steady/no-regex/unified/104857600: Analyzing
+steady/no-regex/unified/104857600
+                        time:   [182.59 ms 182.75 ms 182.91 ms]
+                        thrpt:  [546.70 MiB/s 547.18 MiB/s 547.67 MiB/s]
+Benchmarking steady/no-regex/fork-plain/104857600
+Benchmarking steady/no-regex/fork-plain/104857600: Warming up for 1.0000 ms
+
+Warning: Unable to complete 10 samples in 1.0s. You may wish to increase target time to 11.4s.
+Benchmarking steady/no-regex/fork-plain/104857600: Collecting 10 samples in estimated 11.383 s (10 iterations)
+Benchmarking steady/no-regex/fork-plain/104857600: Analyzing
+steady/no-regex/fork-plain/104857600
+                        time:   [1.1432 s 1.1765 s 1.2139 s]
+                        thrpt:  [82.382 MiB/s 84.998 MiB/s 87.476 MiB/s]
+Found 1 outliers among 10 measurements (10.00%)
+  1 (10.00%) high mild
+Benchmarking steady/no-regex/fork-aot/104857600
+Benchmarking steady/no-regex/fork-aot/104857600: Warming up for 1.0000 ms
+
+Warning: Unable to complete 10 samples in 1.0s. You may wish to increase target time to 2.2s.
+Benchmarking steady/no-regex/fork-aot/104857600: Collecting 10 samples in estimated 2.2376 s (10 iterations)
+Benchmarking steady/no-regex/fork-aot/104857600: Analyzing
+steady/no-regex/fork-aot/104857600
+                        time:   [223.46 ms 223.78 ms 224.12 ms]
+                        thrpt:  [446.19 MiB/s 446.86 MiB/s 447.50 MiB/s]
+Benchmarking steady/no-regex/gnu/1073741824
+Benchmarking steady/no-regex/gnu/1073741824: Warming up for 1.0000 ms
+
+Warning: Unable to complete 10 samples in 1.0s. You may wish to increase target time to 139.3s.
+Benchmarking steady/no-regex/gnu/1073741824: Collecting 10 samples in estimated 139.34 s (10 iterations)
+Benchmarking steady/no-regex/gnu/1073741824: Analyzing
+steady/no-regex/gnu/1073741824
+                        time:   [13.529 s 13.683 s 13.826 s]
+                        thrpt:  [74.065 MiB/s 74.839 MiB/s 75.689 MiB/s]
+Benchmarking steady/no-regex/unified/1073741824
+Benchmarking steady/no-regex/unified/1073741824: Warming up for 1.0000 ms
+
+Warning: Unable to complete 10 samples in 1.0s. You may wish to increase target time to 9.2s.
+Benchmarking steady/no-regex/unified/1073741824: Collecting 10 samples in estimated 9.1609 s (10 iterations)
+Benchmarking steady/no-regex/unified/1073741824: Analyzing
+steady/no-regex/unified/1073741824
+                        time:   [919.20 ms 924.11 ms 928.73 ms]
+                        thrpt:  [1.0767 GiB/s 1.0821 GiB/s 1.0879 GiB/s]
+Benchmarking steady/no-regex/fork-plain/1073741824
+Benchmarking steady/no-regex/fork-plain/1073741824: Warming up for 1.0000 ms
+
+Warning: Unable to complete 10 samples in 1.0s. You may wish to increase target time to 116.0s.
+Benchmarking steady/no-regex/fork-plain/1073741824: Collecting 10 samples in estimated 116.00 s (10 iterations)
+Benchmarking steady/no-regex/fork-plain/1073741824: Analyzing
+steady/no-regex/fork-plain/1073741824
+                        time:   [11.761 s 12.034 s 12.350 s]
+                        thrpt:  [82.912 MiB/s 85.093 MiB/s 87.066 MiB/s]
+Benchmarking steady/no-regex/fork-aot/1073741824
+Benchmarking steady/no-regex/fork-aot/1073741824: Warming up for 1.0000 ms
+
+Warning: Unable to complete 10 samples in 1.0s. You may wish to increase target time to 23.0s.
+Benchmarking steady/no-regex/fork-aot/1073741824: Collecting 10 samples in estimated 23.000 s (10 iterations)
+Benchmarking steady/no-regex/fork-aot/1073741824: Analyzing
+steady/no-regex/fork-aot/1073741824
+                        time:   [2.2629 s 2.2692 s 2.2771 s]
+                        thrpt:  [449.70 MiB/s 451.27 MiB/s 452.51 MiB/s]
+Found 1 outliers among 10 measurements (10.00%)
+  1 (10.00%) high severe
+Benchmarking steady/no-regex/gnu/2147483648
+Benchmarking steady/no-regex/gnu/2147483648: Warming up for 1.0000 ms
+
+Warning: Unable to complete 10 samples in 1.0s. You may wish to increase target time to 274.1s.
+Benchmarking steady/no-regex/gnu/2147483648: Collecting 10 samples in estimated 274.12 s (10 iterations)
+Benchmarking steady/no-regex/gnu/2147483648: Analyzing
+steady/no-regex/gnu/2147483648
+                        time:   [27.205 s 27.487 s 27.720 s]
+                        thrpt:  [73.883 MiB/s 74.509 MiB/s 75.280 MiB/s]
+Found 2 outliers among 10 measurements (20.00%)
+  1 (10.00%) low severe
+  1 (10.00%) low mild
+Benchmarking steady/no-regex/unified/2147483648
+Benchmarking steady/no-regex/unified/2147483648: Warming up for 1.0000 ms
+
+Warning: Unable to complete 10 samples in 1.0s. You may wish to increase target time to 18.1s.
+Benchmarking steady/no-regex/unified/2147483648: Collecting 10 samples in estimated 18.079 s (10 iterations)
+Benchmarking steady/no-regex/unified/2147483648: Analyzing
+steady/no-regex/unified/2147483648
+                        time:   [1.7806 s 1.7986 s 1.8253 s]
+                        thrpt:  [1.0957 GiB/s 1.1120 GiB/s 1.1232 GiB/s]
+Found 1 outliers among 10 measurements (10.00%)
+  1 (10.00%) high severe
+Benchmarking steady/no-regex/fork-plain/2147483648
+Benchmarking steady/no-regex/fork-plain/2147483648: Warming up for 1.0000 ms
+
+Warning: Unable to complete 10 samples in 1.0s. You may wish to increase target time to 237.4s.
+Benchmarking steady/no-regex/fork-plain/2147483648: Collecting 10 samples in estimated 237.43 s (10 iterations)
+Benchmarking steady/no-regex/fork-plain/2147483648: Analyzing
+steady/no-regex/fork-plain/2147483648
+                        time:   [23.528 s 23.918 s 24.409 s]
+                        thrpt:  [83.905 MiB/s 85.625 MiB/s 87.044 MiB/s]
+Found 1 outliers among 10 measurements (10.00%)
+  1 (10.00%) high mild
+Benchmarking steady/no-regex/fork-aot/2147483648
+Benchmarking steady/no-regex/fork-aot/2147483648: Warming up for 1.0000 ms
+
+Warning: Unable to complete 10 samples in 1.0s. You may wish to increase target time to 44.7s.
+Benchmarking steady/no-regex/fork-aot/2147483648: Collecting 10 samples in estimated 44.741 s (10 iterations)
+Benchmarking steady/no-regex/fork-aot/2147483648: Analyzing
+steady/no-regex/fork-aot/2147483648
+                        time:   [4.5465 s 4.5584 s 4.5706 s]
+                        thrpt:  [448.08 MiB/s 449.28 MiB/s 450.46 MiB/s]
+
+Benchmarking steady/passthrough/gnu/1048576
+Benchmarking steady/passthrough/gnu/1048576: Warming up for 1.0000 ms
+Benchmarking steady/passthrough/gnu/1048576: Collecting 10 samples in estimated 1.0275 s (440 iterations)
+Benchmarking steady/passthrough/gnu/1048576: Analyzing
+steady/passthrough/gnu/1048576
+                        time:   [2.2629 ms 2.3021 ms 2.3341 ms]
+                        thrpt:  [428.46 MiB/s 434.42 MiB/s 441.93 MiB/s]
+Found 3 outliers among 10 measurements (30.00%)
+  1 (10.00%) low mild
+  1 (10.00%) high mild
+  1 (10.00%) high severe
+Benchmarking steady/passthrough/unified/1048576
+Benchmarking steady/passthrough/unified/1048576: Warming up for 1.0000 ms
+Benchmarking steady/passthrough/unified/1048576: Collecting 10 samples in estimated 1.0134 s (715 iterations)
+Benchmarking steady/passthrough/unified/1048576: Analyzing
+steady/passthrough/unified/1048576
+                        time:   [1.6519 ms 1.6716 ms 1.7049 ms]
+                        thrpt:  [586.58 MiB/s 598.26 MiB/s 605.41 MiB/s]
+Benchmarking steady/passthrough/fork-plain/1048576
+Benchmarking steady/passthrough/fork-plain/1048576: Warming up for 1.0000 ms
+Benchmarking steady/passthrough/fork-plain/1048576: Collecting 10 samples in estimated 1.0297 s (605 iterations)
+Benchmarking steady/passthrough/fork-plain/1048576: Analyzing
+steady/passthrough/fork-plain/1048576
+                        time:   [2.3063 ms 2.3781 ms 2.4366 ms]
+                        thrpt:  [410.44 MiB/s 420.53 MiB/s 433.61 MiB/s]
+Benchmarking steady/passthrough/fork-aot/1048576
+Benchmarking steady/passthrough/fork-aot/1048576: Warming up for 1.0000 ms
+Benchmarking steady/passthrough/fork-aot/1048576: Collecting 10 samples in estimated 1.2799 s (220 iterations)
+Benchmarking steady/passthrough/fork-aot/1048576: Analyzing
+steady/passthrough/fork-aot/1048576
+                        time:   [7.0768 ms 7.3588 ms 7.6180 ms]
+                        thrpt:  [131.28 MiB/s 135.90 MiB/s 141.31 MiB/s]
+Benchmarking steady/passthrough/gnu/104857600
+Benchmarking steady/passthrough/gnu/104857600: Warming up for 1.0000 ms
+Benchmarking steady/passthrough/gnu/104857600: Collecting 10 samples in estimated 1.6497 s (20 iterations)
+Benchmarking steady/passthrough/gnu/104857600: Analyzing
+steady/passthrough/gnu/104857600
+                        time:   [82.766 ms 83.592 ms 84.453 ms]
+                        thrpt:  [1.1563 GiB/s 1.1682 GiB/s 1.1799 GiB/s]
+Benchmarking steady/passthrough/unified/104857600
+Benchmarking steady/passthrough/unified/104857600: Warming up for 1.0000 ms
+Benchmarking steady/passthrough/unified/104857600: Collecting 10 samples in estimated 1.0049 s (20 iterations)
+Benchmarking steady/passthrough/unified/104857600: Analyzing
+steady/passthrough/unified/104857600
+                        time:   [51.726 ms 52.576 ms 53.542 ms]
+                        thrpt:  [1.8239 GiB/s 1.8574 GiB/s 1.8879 GiB/s]
+Benchmarking steady/passthrough/fork-plain/104857600
+Benchmarking steady/passthrough/fork-plain/104857600: Warming up for 1.0000 ms
+Benchmarking steady/passthrough/fork-plain/104857600: Collecting 10 samples in estimated 1.6635 s (20 iterations)
+Benchmarking steady/passthrough/fork-plain/104857600: Analyzing
+steady/passthrough/fork-plain/104857600
+                        time:   [78.792 ms 79.469 ms 80.169 ms]
+                        thrpt:  [1.2181 GiB/s 1.2289 GiB/s 1.2394 GiB/s]
+Benchmarking steady/passthrough/fork-aot/104857600
+Benchmarking steady/passthrough/fork-aot/104857600: Warming up for 1.0000 ms
+Benchmarking steady/passthrough/fork-aot/104857600: Collecting 10 samples in estimated 1.7572 s (20 iterations)
+Benchmarking steady/passthrough/fork-aot/104857600: Analyzing
+steady/passthrough/fork-aot/104857600
+                        time:   [88.900 ms 89.303 ms 89.746 ms]
+                        thrpt:  [1.0881 GiB/s 1.0935 GiB/s 1.0985 GiB/s]
+Benchmarking steady/passthrough/gnu/1073741824
+Benchmarking steady/passthrough/gnu/1073741824: Warming up for 1.0000 ms
+
+Warning: Unable to complete 10 samples in 1.0s. You may wish to increase target time to 8.3s.
+Benchmarking steady/passthrough/gnu/1073741824: Collecting 10 samples in estimated 8.3257 s (10 iterations)
+Benchmarking steady/passthrough/gnu/1073741824: Analyzing
+steady/passthrough/gnu/1073741824
+                        time:   [842.21 ms 851.92 ms 861.41 ms]
+                        thrpt:  [1.1609 GiB/s 1.1738 GiB/s 1.1874 GiB/s]
+Benchmarking steady/passthrough/unified/1073741824
+Benchmarking steady/passthrough/unified/1073741824: Warming up for 1.0000 ms
+
+Warning: Unable to complete 10 samples in 1.0s. You may wish to increase target time to 5.5s.
+Benchmarking steady/passthrough/unified/1073741824: Collecting 10 samples in estimated 5.4708 s (10 iterations)
+Benchmarking steady/passthrough/unified/1073741824: Analyzing
+steady/passthrough/unified/1073741824
+                        time:   [515.13 ms 519.20 ms 523.33 ms]
+                        thrpt:  [1.9108 GiB/s 1.9261 GiB/s 1.9413 GiB/s]
+Found 2 outliers among 10 measurements (20.00%)
+  1 (10.00%) low severe
+  1 (10.00%) high severe
+Benchmarking steady/passthrough/fork-plain/1073741824
+Benchmarking steady/passthrough/fork-plain/1073741824: Warming up for 1.0000 ms
+
+Warning: Unable to complete 10 samples in 1.0s. You may wish to increase target time to 8.2s.
+Benchmarking steady/passthrough/fork-plain/1073741824: Collecting 10 samples in estimated 8.1691 s (10 iterations)
+Benchmarking steady/passthrough/fork-plain/1073741824: Analyzing
+steady/passthrough/fork-plain/1073741824
+                        time:   [796.38 ms 803.93 ms 812.54 ms]
+                        thrpt:  [1.2307 GiB/s 1.2439 GiB/s 1.2557 GiB/s]
+Benchmarking steady/passthrough/fork-aot/1073741824
+Benchmarking steady/passthrough/fork-aot/1073741824: Warming up for 1.0000 ms
+
+Warning: Unable to complete 10 samples in 1.0s. You may wish to increase target time to 8.6s.
+Benchmarking steady/passthrough/fork-aot/1073741824: Collecting 10 samples in estimated 8.6387 s (10 iterations)
+Benchmarking steady/passthrough/fork-aot/1073741824: Analyzing
+steady/passthrough/fork-aot/1073741824
+                        time:   [861.83 ms 868.94 ms 876.25 ms]
+                        thrpt:  [1.1412 GiB/s 1.1508 GiB/s 1.1603 GiB/s]
+Benchmarking steady/passthrough/gnu/2147483648
+Benchmarking steady/passthrough/gnu/2147483648: Warming up for 1.0000 ms
+
+Warning: Unable to complete 10 samples in 1.0s. You may wish to increase target time to 16.7s.
+Benchmarking steady/passthrough/gnu/2147483648: Collecting 10 samples in estimated 16.725 s (10 iterations)
+Benchmarking steady/passthrough/gnu/2147483648: Analyzing
+steady/passthrough/gnu/2147483648
+                        time:   [1.6989 s 1.7133 s 1.7282 s]
+                        thrpt:  [1.1573 GiB/s 1.1674 GiB/s 1.1772 GiB/s]
+Benchmarking steady/passthrough/unified/2147483648
+Benchmarking steady/passthrough/unified/2147483648: Warming up for 1.0000 ms
+
+Warning: Unable to complete 10 samples in 1.0s. You may wish to increase target time to 10.3s.
+Benchmarking steady/passthrough/unified/2147483648: Collecting 10 samples in estimated 10.255 s (10 iterations)
+Benchmarking steady/passthrough/unified/2147483648: Analyzing
+steady/passthrough/unified/2147483648
+                        time:   [1.0109 s 1.0230 s 1.0389 s]
+                        thrpt:  [1.9250 GiB/s 1.9550 GiB/s 1.9785 GiB/s]
+Found 1 outliers among 10 measurements (10.00%)
+  1 (10.00%) high mild
+Benchmarking steady/passthrough/fork-plain/2147483648
+Benchmarking steady/passthrough/fork-plain/2147483648: Warming up for 1.0000 ms
+
+Warning: Unable to complete 10 samples in 1.0s. You may wish to increase target time to 16.4s.
+Benchmarking steady/passthrough/fork-plain/2147483648: Collecting 10 samples in estimated 16.400 s (10 iterations)
+Benchmarking steady/passthrough/fork-plain/2147483648: Analyzing
+steady/passthrough/fork-plain/2147483648
+                        time:   [1.6306 s 1.6345 s 1.6382 s]
+                        thrpt:  [1.2208 GiB/s 1.2236 GiB/s 1.2265 GiB/s]
+Benchmarking steady/passthrough/fork-aot/2147483648
+Benchmarking steady/passthrough/fork-aot/2147483648: Warming up for 1.0000 ms
+
+Warning: Unable to complete 10 samples in 1.0s. You may wish to increase target time to 17.4s.
+Benchmarking steady/passthrough/fork-aot/2147483648: Collecting 10 samples in estimated 17.385 s (10 iterations)
+Benchmarking steady/passthrough/fork-aot/2147483648: Analyzing
+steady/passthrough/fork-aot/2147483648
+                        time:   [1.7431 s 1.7616 s 1.7803 s]
+                        thrpt:  [1.1234 GiB/s 1.1354 GiB/s 1.1474 GiB/s]
+

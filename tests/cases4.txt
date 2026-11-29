@@ -1,0 +1,13 @@
+# Unified project: regressions found after the forks were merged.
+# `0r file` goes before the first line of every file with -s and -i
+$SED -s '0r rf' ab cd
+$SED '0r rf' ab cd
+$SED -i '0r rf' ab cd; cat ab cd
+$SED -s -n '0r rf' ab cd
+$SED -s '0,/x/r rf' ab cd
+printf 'a\nb\n' | $SED '!p'
+seq 5 | $SED -n '!p;3!p'
+seq 5 | $SED '!x'
+seq 5 | $SED -n '!{p};2{p;p};4p;$p'
+seq 12 | $SED -n '3,5!b;3x;4p;5{x;p}'
+printf 'abc\nxyz\n' | $SED '!y/abc/ABC/'

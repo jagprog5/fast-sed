@@ -1,0 +1,22 @@
+[package]
+name = "sed"
+version = "0.1.0"
+edition = "2021"
+description = "GNU sed 4.9, reimplemented in Rust: an interpreter that moves long runs to compiled code (c_aot_compile)"
+license = "GPL-3.0-or-later"
+
+[[bin]]
+name = "sed"
+path = "src/main.rs"
+
+[dependencies]
+# pinned by the git submodule at lib/c_aot_compile
+c_aot_compile = { path = "lib/c_aot_compile/rust" }
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+# no unwinding: one less shared library (libgcc_s) to load at every start
+panic = "abort"
+strip = true

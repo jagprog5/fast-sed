@@ -1,0 +1,54 @@
+# Skip-ahead (bulk pass-through of non-matching lines). Inputs cross the 64 KB
+# read-buffer boundary many times.
+seq 200000 | $SED 's/test/banana/g' | md5sum
+seq 200000 | $SED 's/99999/X/' | md5sum
+seq 200000 | $SED -n 's/12345/X/p'
+seq 200000 | $SED 's/^1999/X/;s/0$/Z/g' | md5sum
+seq 200000 | $SED -E 's/(7)(7)+/[\1]/g' | md5sum
+seq 200000 | $SED 's/\b5/F/' | md5sum
+seq 200000 | $SED 's/5\>/F/' | md5sum
+seq 200000 | $SED 's/x*/-/' | md5sum
+seq 200000 | $SED 's/.*/<&>/' | md5sum
+seq 200000 | $SED 's/^$/E/' | md5sum
+seq 200000 | $SED 's/199999/X/I' | md5sum
+seq 200000 | $SED 's/42/X/w out' > /dev/null; md5sum out
+seq 200000 | $SED -n 's/77777/X/gp;s/88888/Y/p'
+seq 200000 | $SED 's/[^0-9]/X/' | md5sum
+seq 200000 | $SED 's/3\n4/X/' | md5sum
+seq 200000 | $SED 's/a/b/;s/9$/N/' | md5sum
+seq 200000 | $SED 's/1/X/2' | md5sum
+seq 200000 | $SED '#c
+s/5/Q/
+# another comment
+s/Q5/R/g' | md5sum
+(seq 100000; printf 'nonl') | $SED 's/test/x/' | tail -c 20 | od -c
+(seq 100000; printf 'nonl') | $SED 's/nonl/X/' | tail -c 20 | od -c
+printf 'x' | $SED 's/y/z/' | od -c
+(head -c 200000 /dev/zero | tr '\0' a; echo; seq 5) | $SED 's/b/c/' | md5sum
+(head -c 200000 /dev/zero | tr '\0' a; echo b; seq 5) | $SED 's/b/c/' | md5sum
+(printf 'test\n'; seq 100000) | $SED 's/test/x/' | md5sum
+seq 100000 > big1; seq 100000 > big2; $SED 's/99999/X/' big1 nonl big2 | md5sum
+seq 100000 > big1; seq 100000 > big2; $SED -s 's/1/X/' big1 big2 | md5sum
+seq 100000 > big1; seq 100000 > big2; $SED -i 's/77777/X/' big1 big2; md5sum big1 big2
+seq 100000 > big1; $SED -i.bak 's/^5$/F/' big1; md5sum big1 big1.bak
+seq 100000 > big1; (seq 3 | $SED 's/x/y/' ; cat) < big1 | md5sum
+seq 100000 > big1; ($SED 's/zzz/y/' ; echo after) < big1 | tail -2
+seq 100000 > big1; ($SED 2q ; head -2) < big1
+seq 100000 | $SED -z 's/9\n1/X/' | md5sum
+seq 100000 | $SED -u 's/99999/X/' | md5sum
+seq 100000 | $SED --debug 's/99999/X/' | md5sum
+seq 100000 | $SED --posix 's/99999/X/' | md5sum
+seq 100000 | $SED 's/9\{5\}/X/' | md5sum
+seq 100000 | $SED -E 's/^(1|2)+$/X/' | md5sum
+seq 100000 | $SED 's/\(1\)\1/X/' | md5sum
+seq 100000 | $SED 's/^/>/' | md5sum
+seq 100000 | $SED 's/$/</' | md5sum
+seq 100000 | $SED 's/\`5/X/' | md5sum
+seq 100000 | $SED "s/5\\'/X/" | md5sum
+seq 100000 | $SED 's/5/X/;s//Y/' | md5sum
+seq 100000 | $SED 's/5/X/e' 2>&1 | md5sum
+seq 100000 | $SED 'y/5/X/;s/9/N/' | md5sum
+seq 100000 | $SED '1!s/5/X/' | md5sum
+seq 100000 | $SED '$s/5/X/' | md5sum
+printf 'héllo\nwörld\n%.0s' $(seq 20000) | $SED 's/ö/o/' | md5sum
+printf 'abc\xff\n%.0s' $(seq 20000) | $SED 's/c./X/' | md5sum

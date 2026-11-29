@@ -1,0 +1,204 @@
+# classic scripts (GNU manual / sed1line)
+$SED '/\n/!G;s/\(.\)\(.*\n\)/&\2\1/;//D;s/.//' f5
+$SED -n '1!G;h;$p' f5
+$SED '$!N;$!D' f5
+$SED -e :a -e '$q;N;3,$D;ba' f5
+$SED '1~3d' f5
+$SED -n '$!{h;d;};x;G;p' f5
+$SED = f5 | $SED 'N;s/\n/\t/'
+$SED -e :a -e 's/^.\{1,10\}$/ &/;ta' f5
+$SED -e :a -e 's/^.\{1,10\}$/& /;ta' -e 's/\( *\)\1/\1/' f5
+$SED 's/^[ \t]*//;s/[ \t]*$//' text
+$SED -e :a -e '/\\$/N; s/\\\n//; ta' f5
+$SED '/^$/d;G' text
+$SED 'n;d' text
+$SED '$!N;/^\(.*\)\n\1$/!P;D' f5
+printf 'a\na\nb\nb\nb\nc\n' | $SED '$!N; /^\(.*\)\n\1$/!P; D'
+printf 'a\n\n\n\nb\n\nc\n' | $SED '/^$/N;/\n$/D'
+printf 'a\n\n\n\nb\n\nc\n' | $SED '/./,/^$/!d'
+$SED -n '/four/{g;1!p;};h' f5
+$SED -n '/two/{n;p;}' f5
+$SED -e '/./{H;$!d;}' -e 'x;/foo/!d;' text
+echo 'aaa,bbb,ccc' | $SED 's/,/\n/g' | $SED -n '2p'
+echo '1234567' | $SED -e :a -e 's/\(.*[0-9]\)\([0-9]\{3\}\)/\1,\2/;ta'
+printf 'abc\n' | $SED -E ':a;s/^([^\n]*)([^\n])(\n|$)/\2\n\1/;ta;s/\n//g'
+printf 'hello\n' | $SED '/\n/!G;s/\(.\)\(.*\n\)/&\2\1/;//D;s/.//'
+seq 100 | $SED -n '$!{h;d};x;p'
+seq 50 | $SED -n '0~7p;/5$/p'
+seq 1000 | $SED -n '/^9\{3\}$/p;/^1[0-9]0$/p'
+# more edge cases
+echo 'x' | $SED 's/x/a\tb/'
+echo 'x' | $SED 's/x/a\cab/' | od -c
+echo 'x' | $SED 's/x/\x41\x/'
+echo 'x' | $SED 's/x/\d65\o102/'
+echo 'aXb' | $SED 's/\x58/-/'
+echo 'a*b' | $SED 's/\x2a/-/'
+echo 'a.b' | $SED 's/a\x2eb/-/'
+echo 'a&b' | $SED 's/&/\x26\x26/'
+echo 'ab' | $SED 's/\(a\)\|b/[\1]/g'
+echo 'ab' | $SED -E 's/(a)|b/[\1]/g'
+echo 'abc' | $SED -E 's/a(x)?b/[\1]/'
+echo 'aaa' | $SED 's/a/b/4'
+echo 'hello' | $SED 's/hello/&\n&/;P;D' | head -3
+echo 'one two' | $SED -E 's/(\S+)\s(\S+)/\2 \1/'
+echo 'CamelCaseString' | $SED -E 's/([A-Z])/_\l\1/g;s/^_//'
+echo 'snake_case_here' | $SED -E 's/_(.)/\u\1/g'
+echo 'x' | $SED -n '/x/{s/x/y/;/y/p}'
+echo 'abcabc' | $SED 's/b/B/2g'
+seq 3 | $SED -n '2{s/2/X/;p;}; $p'
+seq 5 | $SED -n '2,4{2d;p}'
+seq 5 | $SED '3,1d'
+seq 5 | $SED -n '/2/,1p'
+seq 5 | $SED -n '/2/,3p'
+seq 5 | $SED -n '/[24]/,+1p'
+seq 10 | $SED -n '/[27]/,~3p'
+seq 5 | $SED -n '$,1p'
+seq 5 | $SED -n '2,$!p'
+seq 5 | $SED '2!{3!d}'
+seq 3 | $SED 'N;N;D'
+seq 3 | $SED '2c\'
+seq 3 | $SED '2{x;p;x}'
+seq 3 | $SED 'H;$!d;x'
+seq 3 | $SED -s 'H;$!d;x' - 
+seq 4 | $SED -n 'h;n;G;p'
+printf 'a\n' | $SED 'G;G;l'
+printf 'a\tb\n' | $SED -n 'l;p'
+printf '\x01\x7f\x80\xff\n' | $SED -n l
+printf '%s' 'a\b' | $SED -n l
+printf '%070d\n' 0 | $SED -n l
+printf '%069d\n' 0 | $SED -n l
+printf '%068d\\\n' 0 | $SED -n l
+echo é | $SED -n 'l 2'
+echo 'x' | $SED '1!G'
+echo abc | $SED 'y/abc/\n\t\\/' | od -c
+echo 'a b' | $SED 's/ /\
+/'
+echo a | $SED 's/a/\\n/'
+echo a | $SED 's/a/\//'
+echo a | $SED 's|a|\||'
+echo a | $SED 's&a&[\&]&'
+echo a | $SED 'sxaxbx'
+echo a | $SED 's a b '
+echo abc | $SED 'y abc xyz '
+echo a | $SED 's/a/b/;#comment
+s/b/c/'
+echo a | $SED -n '/a/ p'
+echo a | $SED -n '/a/I,/b/I p'
+echo a | $SED -n '/a/Mp'
+echo a | $SED -n '/a/X p'
+echo a | $SED -n '\na\np'
+echo a | $SED -n '\|a|p'
+echo abc | $SED 's/b/\n/;l'
+printf 'a\nb\nc\n' | $SED -n '2{N;N;p}'
+printf 'a\nb\n' | $SED '$!{$!N}'
+printf 'a\n' | $SED 'N;N'
+printf 'a\nb\n' | $SED -n '$!{N;p}'
+printf '1\n2\n3\n4\n' | $SED -n '2{n;n;p}'
+printf '1\n2\n' | $SED 'n;n;s/^/x/'
+printf 'a\n' | $SED -e 'i\' -e 'one\' -e 'two'
+printf 'a\n' | $SED 'a\'
+printf 'a\n' | $SED 'a\\'
+printf 'a\n' | $SED 'a\\x'
+printf 'a\n' | $SED 'a \  x'
+printf 'a\n' | $SED 'a\	tab'
+printf 'a\n' | $SED '1 a foo'
+printf 'a\n' | $SED '1 i\
+  two\
+three'
+printf 'a\nb\n' | $SED '1!{a foo
+}'
+printf 'a\nb\n' | $SED -e '1{' -e 'a foo' -e '}'
+printf 'a\n' | $SED 'r /dev/stdin' 
+printf 'a\nb\n' | $SED '1r /dev/stdin' rf
+printf 'a\nb\n' | $SED 'R /dev/stdin' rf
+printf 'a\nb\n' | $SED 'w /dev/stdout' rf
+$SED -n '/r2/{R ab
+R ab
+R ab
+}' rf
+$SED 'R ab' rf rf
+$SED -s 'R ab' rf rf
+$SED '1r ab
+1r cd' rf
+$SED 'a X
+r ab
+a Y' ab
+$SED 'i X
+r ab
+a Y' ab
+$SED '2q;a X' f5
+$SED -n '2{p;Q}' f5
+$SED -n -e 1p -e 2q f5
+$SED 'q;p' f5
+$SED '$q2' f5; echo "status $?"
+$SED 'q 3' f5; echo "status $?"
+$SED 'Q 3' f5; echo "status $?"
+$SED '=;=' ab
+$SED -n '/b/=' ab cd
+$SED -s -n '$=' ab cd f5
+$SED -n '$=' empty
+$SED p empty
+$SED '$a x' empty
+echo | $SED -n '$='
+printf '' | $SED 'i x'
+printf 'x' | $SED 's/x/y/' | od -c
+printf 'x' | $SED -n p | od -c
+printf 'x' | $SED 'G' | od -c
+printf 'x' | $SED 'N' | od -c
+printf 'x\ny' | $SED 'N;P;D' | od -c
+printf 'x\ny' | $SED '$!d' | od -c
+printf 'x' | $SED 'w out' >/dev/null; od -c out
+printf 'x' | $SED -n 'p;p' | od -c
+printf 'x' | $SED '=' | od -c
+printf 'x' | $SED 'l' | od -c
+printf 'x' | $SED 'i\
+y' | od -c
+printf 'x' | $SED -z 's/x/y/' | od -c
+printf 'a\nb\n' | $SED -z 's/\n/,/g' | od -c
+printf 'a\nb\n' | $SED -z 's/^b/X/Mg' | od -c
+printf 'a\0b\0' | $SED -z -n '$p' | od -c
+printf 'a\0b\0' | $SED -z 'N;s/\x00/+/' | od -c
+printf 'a\0b\0' | $SED -z 'H;$!d;x' | od -c
+printf 'a\0b\0' | $SED -z -s 'F' - | od -c
+# options
+echo a | $SED -n -n p
+echo a | $SED -En 's/(a)/\1\1/p'
+echo a | $SED -nE 's/(a)/\1\1/p'
+echo a | $SED -sn p
+echo a | $SED --expression=p --quiet
+echo a | $SED --expr p --sil
+echo a | $SED --s p 2>&1 | head -38
+echo a | $SED --line-length=5 -n l
+echo abcdefgh | $SED -l 5 -n l
+echo abcdefgh | $SED -l5 -n l
+echo abcdefgh | $SED -l x -n l
+echo a | $SED --null-data p | od -c
+echo a | $SED --zero-terminated p | od -c
+echo a | $SED --separate p
+echo a | $SED --binary p
+echo a | $SED --follow-symlinks p
+$SED -n --in-place=bak p ab; cat ab abbak
+ln -s ab lnk; $SED -i --follow-symlinks s/a/L/ lnk; cat ab; ls -l lnk | cut -c1
+ln -s ab lnk; $SED -i s/a/L/ lnk; cat ab; ls -l lnk | cut -c1
+mkdir bk; $SED -i'bk/*.old' s/a/Q/ ab; cat ab bk/ab.old
+chmod 640 ab; $SED -i s/a/P/ ab; stat -c %a ab
+$SED -i s/a/P/ nonexistent ab; echo "status $?"; cat ab
+mkdir dd; $SED -i p dd; echo "status $?"
+$SED -n p dd; echo "status $?"
+$SED -n p ab dd cd; echo "status $?"
+$SED -i -n '$p' ab cd; cat ab cd
+$SED -i '1F' ab cd; cat ab cd
+$SED -i '1R rf' ab cd; cat ab cd
+$SED -i 'w out' ab cd; cat out
+$SED -s -n '1F' ab cd
+echo a | $SED -e p -e 2>&1 | head -38
+echo a | $SED -f 2>&1 | head -38
+echo a | $SED --file 2>&1 | head -38
+echo a | $SED --expression 2>&1 | head -38
+echo a | $SED --in-place=x 2>&1 | head -38
+echo a | $SED --help=x 2>&1 | head -2
+echo a | $SED --posix 's/a\+/X/'
+POSIXLY_CORRECT=1 $SED -n p ab -n 2>&1
+echo a | $SED -n -- p
+echo a | $SED -- -n 2>&1
+echo a | $SED p - - 
