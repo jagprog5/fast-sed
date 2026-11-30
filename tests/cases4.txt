@@ -19,3 +19,59 @@ seq 6 | $SED -s '2R /dev/stdin' - f5
 (seq 9 | $SED '1R /dev/stdin;3q'; cat) < f5
 # `r /dev/stdin` reopens the path: stdin that is a file is read from its start
 $SED '2r /dev/stdin' < f5
+# numbers too big for 64 bits wrap around, as in GNU sed's in_integer
+seq 5 | $SED -n '18446744073709551617p'
+seq 5 | $SED -n '18446744073709551616p'
+seq 5 | $SED -n '1,18446744073709551618p'
+seq 5 | $SED -n '0~18446744073709551618p'
+# q/Q exit status: the number as a C int, -1 meaning 0
+seq 4 | $SED '2q 4294967294'
+seq 4 | $SED '2q 4294967295'
+seq 4 | $SED '3Q 36893488147419103231'
+seq 4 | $SED '2q 99999999999999999999'
+# a group the regex lacks: an error with the empty regex, empty in POSIX mode
+printf 'abc\n' | $SED '/b/s//[\1]/'
+printf 'abc\n' | POSIXLY_CORRECT=1 $SED 's/b/[\1]/'
+printf 'abc\n' | POSIXLY_CORRECT=1 $SED '/b/s//[\1]/'
+# stdin or stdout closed when sed starts (Rust's runtime hides it: main.rs)
+$SED p <&-
+$SED -n 1p f5 - <&-
+$SED p - <&- >&-
+echo a | $SED p >&-
+$SED -n p f5 >&-
+echo a | $SED 2q5 >&-
+$SED p nosuch >&-
+$SED k >&-
+$SED --version >&-
+$SED 'R /dev/stdin' f5 <&-
+$SED p < /
+echo a | $SED 'p;w /dev/stderr' 2>&-
+printf 'a\nb\n' | $SED '2w /dev/stderr' 2>&-
+echo a | $SED -n 's/a/b/w /dev/stderr' 2>&-
+# a write failing mid-run under -i leaves the file and no temporary file
+$SED -i 's/o/0/;w /dev/stderr' f5 2>&-; cat f5
+# SIGPIPE as inherited: ignored, a closed pipe is a write error (status 4)
+(trap '' PIPE; seq 200000 | $SED p 2>/dev/null | head -1; echo "sed: ${PIPESTATUS[1]}")
+(seq 200000 | $SED p | head -1; echo "sed: ${PIPESTATUS[1]}")
+# write errors name the output, and say what failed (GNU sed's wording)
+echo a | $SED p > /dev/full
+echo a | $SED -u p > /dev/full
+echo a | $SED 'w /dev/full'
+echo a | $SED -u 'w /dev/full'
+echo a | $SED -n -e 'w /dev/full' -e p > /dev/full
+echo a | $SED 'w /dev/full' 2>&1
+# a fatal error: its message first, and a failing flush after it ignored
+echo a | $SED 'p;s//x/' > /dev/full
+echo a | $SED 'p;s//x/' 2>&1
+# out of memory before any other message: "memory exhausted" still printed
+(ulimit -v 500000; seq 15 | $SED -e '4D;a foo' -e '2!G;3~1D')
+# -i: the last of the output not written (disk full): the file stays as it was
+(trap '' XFSZ; ulimit -f 10; seq 1500 > big; $SED -i p big 2>/dev/null; echo "rc=$?"; wc -c < big)
+(trap '' XFSZ; ulimit -f 10; seq 1500 > big; $SED -i p big ab 2>/dev/null; echo "rc=$?"; wc -c < big; cat ab)
+# -i: the backup can't be made: its message, even if stdout then fails
+$SED -i'nodir/*.bak' 'w /dev/stdout' f5 > /dev/full
+# -i on something not a regular file: fatal, after finishing the file before
+$SED -i p . ab; cat ab
+$SED -i p ab . cd; cat ab cd
+$SED -i.bak p ab . cd; cat ab cd
+$SED -i p /dev/null ab; cat ab

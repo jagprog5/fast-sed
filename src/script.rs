@@ -69,10 +69,11 @@ pub struct Subst {
     pub repl: Vec<Repl>,
     pub global: bool,
     pub nth: usize,
+    /// 0: no `p`; 1: `p`; 2: `p` after `e` (the order of the two matters)
     pub print: usize,
     pub eval: bool,
     pub wfile: Option<usize>,
-    /// Flag order for p/e: true if 'e' appears before 'p' handled specially.
+    /// the highest group the replacement refers to
     pub max_group: usize,
 }
 
@@ -398,12 +399,14 @@ impl<'a> Parser<'a> {
         })
     }
 
+    /// A decimal number. Too many digits wrap around (modulo 2^64), as GNU
+    /// sed's in_integer does, rather than stopping at the maximum.
     fn parse_number(&mut self) -> Option<usize> {
         let s = self.i;
         let mut v: usize = 0;
         while let Some(c) = self.peek() {
             if c.is_ascii_digit() {
-                v = v.saturating_mul(10).saturating_add((c - b'0') as usize);
+                v = v.wrapping_mul(10).wrapping_add((c - b'0') as usize);
                 self.i += 1;
             } else {
                 break;
@@ -667,12 +670,8 @@ impl<'a> Parser<'a> {
         let mut b = Vec::new();
         loop {
             let c = self.getc()?;
-            if c == b'\n' && !regex {
-                // newline in replacement only allowed when escaped
-                self.i -= 1;
-                return None;
-            }
             if c == b'\n' {
+                // (in a replacement too, a newline must be escaped)
                 self.i -= 1;
                 return None;
             }
@@ -705,8 +704,6 @@ impl<'a> Parser<'a> {
             if c == b'[' && regex {
                 // copy a bracket expression verbatim
                 b.push(c);
-                let save = self.i;
-                let save_len = b.len();
                 if self.peek() == Some(b'^') {
                     b.push(b'^');
                     self.i += 1;
@@ -759,7 +756,6 @@ impl<'a> Parser<'a> {
                     }
                 }
                 if !ok {
-                    let _ = (save, save_len);
                     return None;
                 }
                 continue;
@@ -982,7 +978,12 @@ impl<'a> Parser<'a> {
                     self.parse_number()
                 };
                 self.last_arg = n.map(|n| n.to_string().into_bytes()).unwrap_or_default();
-                let n = n.unwrap_or(0) as i32;
+                // the exit status as GNU sed has it: the number as a C int
+                // (its low 32 bits), where -1 means no status (0)
+                let n = match n.unwrap_or(0) as u32 as i32 {
+                    -1 => 0,
+                    n => n,
+                };
                 self.end_of_cmd()?;
                 if c == b'q' {
                     Kind::Quit(n)

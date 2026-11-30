@@ -456,7 +456,7 @@ fn is_plain_literal(pat: &[u8], ere: bool) -> bool {
 }
 
 fn memchr(b: u8, s: &[u8]) -> Option<usize> {
-    s.iter().position(|&x| x == b)
+    crate::must::memchr_byte(b, s)
 }
 
 fn memrchr(b: u8, s: &[u8]) -> Option<usize> {

@@ -131,11 +131,20 @@ impl RawStdin {
     }
 }
 
+/// fd 0 was closed when sed started (see main.rs): Rust's runtime put
+/// /dev/null there, but reading stdin must fail as reading fd 0 would.
+fn stdin_closed() -> bool {
+    crate::STDIN_CLOSED.load(std::sync::atomic::Ordering::Relaxed)
+}
+
 /// fd 0 as a File of its own (a duplicate: closing it leaves fd 0 open, and
 /// the two share the file offset, so reading and seeking it is reading and
 /// seeking stdin). None if fd 0 is closed.
 fn stdin_file() -> Option<File> {
     use std::os::fd::AsFd;
+    if stdin_closed() {
+        return None;
+    }
     io::stdin().as_fd().try_clone_to_owned().ok().map(File::from)
 }
 
@@ -206,6 +215,19 @@ impl Input {
         Source { name, reader: self.new_reader(r), is_stdin }
     }
 
+    /// The reader for an input (and stdin's: Input::stdin, open_next).
+    ///
+    /// Read-ahead on a pipe differs from GNU sed, deliberately. Reading 64 KB
+    /// at a time, sed may consume more of a pipe than GNU sed, whose stdio
+    /// reads the pipe's block size (4 KB). That shows only when sed stops
+    /// early (q, Q, an error) and another program then reads the same stdin,
+    /// as in `seq 100000 | (sed 1q; cat)`: cat continues at line 1860 here,
+    /// at line 1042 after GNU sed. Both lose the lines read ahead; the idiom
+    /// is unreliable with GNU sed too (its amount depends on stdio's buffer),
+    /// and the ways that work behave as in GNU sed: -u reads one byte at a
+    /// time, and a seekable stdin is seeked back at exit (release_stdin).
+    /// Reading 4 KB from pipes to match was measured 6-10% slower on pipe
+    /// input, and 50% slower for skip_ahead, so it isn't done.
     fn new_reader(&self, r: Box<dyn Read>) -> BufReader<Box<dyn Read>> {
         let cap = if self.unbuffered { 1 } else { 65536 };
         BufReader::with_capacity(cap, r)
@@ -272,9 +294,12 @@ impl Input {
             if self.in_place {
                 match std::fs::metadata(&path) {
                     Ok(m) if !m.is_file() => {
+                        // fatal, as in GNU sed: the files after it are left
+                        // as they are
                         eprintln!("{}: couldn't edit {}: not a regular file", crate::prog(), show(&name));
-                        self.status = 4;
-                        continue;
+                        self.fatal = true;
+                        self.next = self.files.len();
+                        return None;
                     }
                     _ => {}
                 }
@@ -333,7 +358,9 @@ impl Input {
         match res {
             Ok(r) => r,
             Err(e) => {
-                eprintln!("{}: read error on {}: {}", crate::prog(), show(&src.name), errstr(&e));
+                // (GNU sed calls stdin "stdin" here)
+                let name = if src.is_stdin { "stdin".to_string() } else { show(&src.name) };
+                eprintln!("{}: read error on {}: {}", crate::prog(), name, errstr(&e));
                 READ_FATAL.store(true, std::sync::atomic::Ordering::Relaxed);
                 None
             }
@@ -444,12 +471,27 @@ pub struct Out {
     w: Box<dyn Write>,
     missing_nl: bool,
     flush_each: bool,
+    /// what write errors call it: "stdout", a `w` file's name, ...
+    name: String,
+    /// a `w` file: GNU sed calls it "<unknown>" when its final flush fails
+    w_file: bool,
 }
 
 impl Out {
-    fn new(w: Box<dyn Write>, flush_each: bool) -> Out {
-        Out { w, missing_nl: false, flush_each }
+    fn new(w: Box<dyn Write>, flush_each: bool, name: &str) -> Out {
+        Out { w, missing_nl: false, flush_each, name: name.to_string(), w_file: false }
     }
+}
+
+/// Where a write error happened, which GNU sed's message tells apart.
+#[derive(Clone, Copy)]
+enum Failed {
+    /// writing (a buffer filled up): "couldn't write items to NAME"
+    Write,
+    /// flushing after a line (-u, a terminal): "couldn't flush NAME"
+    LineFlush,
+    /// the flush at the end: "couldn't flush NAME" (`w` files: "<unknown>")
+    FinalFlush,
 }
 
 enum AppendItem {
@@ -549,6 +591,8 @@ pub struct Exec<'a> {
     line_only: Vec<(usize, usize)>,
     /// per `y` command whose characters are all single bytes: a byte table
     ytab: Vec<Option<Box<[u8; 256]>>>,
+    /// the run ended with a fatal error (see failed)
+    failed: bool,
 }
 
 const NOT_LINE_ONLY: usize = usize::MAX;
@@ -583,8 +627,14 @@ impl<'a> Exec<'a> {
         let delim = if cfg.null_data { 0 } else { b'\n' };
         let stdout_tty = io::stdout().is_terminal();
         let mut outs = vec![
-            Out::new(Box::new(io::BufWriter::with_capacity(65536, io::stdout())), cfg.unbuffered || stdout_tty),
-            Out::new(Box::new(io::stderr()), true),
+            Out::new(Box::new(io::BufWriter::with_capacity(65536, io::stdout())), cfg.unbuffered || stdout_tty, "stdout"),
+            // (fd 2 closed when sed started: writing to it fails, as in GNU
+            // sed, instead of going to Rust's /dev/null; see main.rs)
+            if crate::STDERR_CLOSED.load(std::sync::atomic::Ordering::Relaxed) {
+                Out::new(Box::new(ClosedFd), true, "stderr")
+            } else {
+                Out::new(Box::new(io::stderr()), true, "stderr")
+            },
         ];
         let mut wmap = Vec::new();
         let mut handles = script.whandles.borrow_mut();
@@ -595,7 +645,9 @@ impl<'a> Exec<'a> {
                 wmap.push(1);
             } else {
                 let f = handles[k].take().expect("output file opened by the parser");
-                outs.push(Out::new(Box::new(io::BufWriter::new(f)), cfg.unbuffered));
+                let mut o = Out::new(Box::new(io::BufWriter::new(f)), cfg.unbuffered, &show(name));
+                o.w_file = true;
+                outs.push(o);
                 wmap.push(outs.len() - 1);
             }
         }
@@ -691,6 +743,7 @@ impl<'a> Exec<'a> {
                 })
                 .collect(),
             ytab: script.cmds.iter().map(|c| if let Kind::Translit(m) = &c.kind { byte_table(m) } else { None }).collect(),
+            failed: false,
         })
     }
 
@@ -749,7 +802,8 @@ impl<'a> Exec<'a> {
                 self.skip_backoff = 0;
             }
             if !self.cfg.quiet {
-                let o = &mut self.outs[self.cur_out];
+                let idx = self.cur_out;
+                let o = &mut self.outs[idx];
                 let mut r = Ok(());
                 if o.missing_nl {
                     o.missing_nl = false;
@@ -758,11 +812,13 @@ impl<'a> Exec<'a> {
                 if r.is_ok() {
                     r = o.w.write_all(chunk);
                 }
+                let mut how = Failed::Write;
                 if r.is_ok() && o.flush_each {
+                    how = Failed::LineFlush;
                     r = o.w.flush();
                 }
                 if let Err(e) = r {
-                    write_fail(e);
+                    self.write_failed(idx, e, how);
                 }
             }
             let whole = skip_end == region.len();
@@ -785,11 +841,13 @@ impl<'a> Exec<'a> {
         if r.is_ok() {
             r = o.w.write_all(data);
         }
+        let mut how = Failed::Write;
         if r.is_ok() && o.flush_each {
+            how = Failed::LineFlush;
             r = o.w.flush();
         }
         if let Err(e) = r {
-            write_fail(e);
+            self.write_failed(idx, e, how);
         }
     }
 
@@ -812,11 +870,13 @@ impl<'a> Exec<'a> {
                 o.missing_nl = true;
             }
         }
+        let mut how = Failed::Write;
         if r.is_ok() && o.flush_each {
+            how = Failed::LineFlush;
             r = o.w.flush();
         }
         if let Err(e) = r {
-            write_fail(e);
+            self.write_failed(idx, e, how);
         }
     }
 
@@ -829,16 +889,50 @@ impl<'a> Exec<'a> {
         v
     }
 
+    /// A write to output `idx` failed: sed ends with status 4, as GNU sed's
+    /// panic() does. Its message names the output and what failed; then what
+    /// the other outputs still hold is written out (as C's exit() does for
+    /// GNU sed's streams, ignoring errors), and the file being edited in
+    /// place is left untouched (its temporary file removed).
+    /// (cold, out of line: it stays out of the write path it is called from)
+    #[cold]
+    #[inline(never)]
+    fn write_failed(&mut self, idx: usize, e: io::Error, how: Failed) -> ! {
+        let o = &self.outs[idx];
+        let what = match how {
+            Failed::Write => format!("couldn't write items to {}", o.name),
+            Failed::LineFlush => format!("couldn't flush {}", o.name),
+            Failed::FinalFlush if o.w_file => "couldn't flush <unknown>".to_string(),
+            Failed::FinalFlush => format!("couldn't flush {}", o.name),
+        };
+        eprintln!("{}: {}: {}", crate::prog(), what, errstr(&e));
+        self.flush_quietly();
+        if let Some(ip) = self.in_place.take() {
+            let _ = std::fs::remove_file(&ip.temp);
+        }
+        std::process::exit(4);
+    }
+
+    /// Flushes every output, ignoring errors (on the way out after an error).
+    fn flush_quietly(&mut self) {
+        for o in self.outs.iter_mut() {
+            let _ = o.w.flush();
+        }
+    }
+
     fn fix_missing_nl(&mut self, idx: usize) {
         if self.outs[idx].missing_nl {
             self.wr(idx, b"");
         }
     }
 
+    /// Flushes every output (`w` files first, then stdout, as GNU sed does
+    /// at the end); a failure ends sed (write_failed).
     fn flush_all(&mut self) {
-        for o in self.outs.iter_mut() {
-            if let Err(e) = o.w.flush() {
-                write_fail(e);
+        let n = self.outs.len();
+        for idx in (2..n).chain([0, 1]) {
+            if let Err(e) = self.outs[idx].w.flush() {
+                self.write_failed(idx, e, Failed::FinalFlush);
             }
         }
     }
@@ -873,21 +967,28 @@ impl<'a> Exec<'a> {
     // ---------------- in-place ----------------
 
     fn finish_in_place(&mut self) {
-        if let Some(ip) = self.in_place.take() {
-            let mut o = std::mem::replace(&mut self.outs[ip.out_idx], Out::new(Box::new(io::sink()), false));
-            if let Err(e) = o.w.flush() {
-                eprintln!("{}: couldn't flush {}: {}", crate::prog(), ip.temp.display(), errstr(&e));
-                self.status = 4;
+        // everything must be in the temporary file before it replaces the
+        // file: if the last of it can't be written, that is fatal, and the
+        // file is left untouched (write_failed removes the temporary file),
+        // as in GNU sed
+        if let Some(idx) = self.in_place.as_ref().map(|ip| ip.out_idx) {
+            if let Err(e) = self.outs[idx].w.flush() {
+                self.write_failed(idx, e, Failed::FinalFlush);
             }
+        }
+        if let Some(ip) = self.in_place.take() {
+            let o = std::mem::replace(&mut self.outs[ip.out_idx], Out::new(Box::new(io::sink()), false, ""));
             drop(o);
             if let Some(suffix) = &self.cfg.in_place {
                 if !suffix.is_empty() {
                     let backup = backup_name(&ip.target, suffix);
                     if let Err(e) = std::fs::rename(&ip.target, &backup) {
-                        // fatal in GNU sed: the file is left untouched
+                        // fatal in GNU sed: the file is left untouched. The
+                        // message first, then the outputs, ignoring errors
+                        // (GNU sed's panic() and exit())
                         let _ = std::fs::remove_file(&ip.temp);
-                        self.flush_all();
                         eprintln!("{}: cannot rename {}: {}", crate::prog(), ip.target.display(), errstr(&e));
+                        self.flush_quietly();
                         std::process::exit(4);
                     }
                 }
@@ -915,7 +1016,7 @@ impl<'a> Exec<'a> {
                     if let Ok(m) = std::fs::metadata(&target) {
                         let _ = f.set_permissions(m.permissions());
                     }
-                    self.outs.push(Out::new(Box::new(io::BufWriter::new(f)), false));
+                    self.outs.push(Out::new(Box::new(io::BufWriter::new(f)), false, &temp.display().to_string()));
                     let idx = self.outs.len() - 1;
                     self.cur_out = idx;
                     let temp_c = std::ffi::CString::new(temp.as_os_str().as_encoded_bytes()).unwrap_or_default();
@@ -966,6 +1067,12 @@ impl<'a> Exec<'a> {
             Some(x) => x,
             None => {
                 if self.input.fatal || READ_FATAL.load(std::sync::atomic::Ordering::Relaxed) {
+                    if self.input.fatal {
+                        // the next file couldn't be opened: the one before
+                        // it was read to its end, and is finished first, as
+                        // in GNU sed (a read error leaves it untouched)
+                        self.finish_in_place();
+                    }
                     return Err(RuntimeError(String::new(), 4));
                 }
                 return Ok(None);
@@ -1159,16 +1266,24 @@ impl<'a> Exec<'a> {
         code
     }
 
+    /// Whether the run ended with a fatal error (as opposed to normally, or
+    /// with q, or after an unreadable input file).
+    pub fn failed(&self) -> bool {
+        self.failed
+    }
+
     fn run_main(&mut self) -> i32 {
         let code = match self.run_inner() {
             Ok(()) => self.quit.unwrap_or(0),
             Err(RuntimeError(msg, st)) => {
+                self.failed = true;
                 // a fatal error leaves the file being edited untouched
                 if let Some(ip) = self.in_place.take() {
                     let _ = std::fs::remove_file(&ip.temp);
                     self.cur_out = 0;
                 }
-                self.flush_all();
+                // the message first, then what the outputs hold, ignoring
+                // errors: GNU sed's panic() exits, and exit() flushes
                 if !msg.is_empty() {
                     eprintln!("{}: {}", crate::prog(), msg);
                 }
@@ -1178,8 +1293,12 @@ impl<'a> Exec<'a> {
         if let Some(a) = self.aot.as_mut() {
             a.shutdown();
         }
-        self.finish_in_place();
-        self.flush_all();
+        if self.failed {
+            self.flush_quietly();
+        } else {
+            self.finish_in_place();
+            self.flush_all();
+        }
         self.input.release_stdin();
         if code != 0 {
             return code;
@@ -1615,7 +1734,7 @@ impl<'a> Exec<'a> {
             return;
         }
         if let Err(e) = self.outs[0].w.write_all(data) {
-            write_fail(e);
+            self.write_failed(0, e, Failed::Write);
         }
     }
 
@@ -1656,10 +1775,13 @@ impl<'a> Exec<'a> {
 
     fn do_subst(&mut self, s: &Subst) -> Result<(), RuntimeError> {
         let re = self.resolve(&s.re)?;
-        if s.max_group > re.ngroups() {
+        // (an explicit regex was checked by the parser; this is the empty
+        // regex, and in POSIX mode GNU sed doesn't check: a missing group is
+        // empty)
+        if s.max_group > re.ngroups() && !self.cfg.posix {
             return Err(RuntimeError(
-                format!("invalid reference \\{} on `s' command's RHS", s.max_group),
-                4,
+                format!("{}: invalid reference \\{} on `s' command's RHS", self.script.last_loc, s.max_group),
+                1,
             ));
         }
         let ps = std::mem::take(&mut self.ps);
@@ -1814,13 +1936,18 @@ fn debug_escape(data: &[u8], o: &mut Vec<u8>) {
     }
 }
 
-fn write_fail(e: io::Error) -> ! {
-    if e.kind() == io::ErrorKind::BrokenPipe {
-        std::process::exit(4);
+/// An output whose descriptor was closed when sed started: every write fails.
+struct ClosedFd;
+
+impl Write for ClosedFd {
+    fn write(&mut self, _: &[u8]) -> io::Result<usize> {
+        Err(io::Error::from_raw_os_error(9)) // EBADF
     }
-    eprintln!("{}: couldn't write items to stdout: {}", crate::prog(), errstr(&e));
-    std::process::exit(4);
+    fn flush(&mut self) -> io::Result<()> {
+        Ok(())
+    }
 }
+
 
 /// GNU get_backup_file_name: each `*` in the suffix is replaced by the file
 /// name as given (with its directory); without `*` the suffix is appended.
@@ -1873,6 +2000,10 @@ fn build_replacement(out: &mut Vec<u8>, parts: &[Repl], ps: &[u8], caps: &[usize
         let text: &[u8] = match p {
             Repl::Lit(b) => b,
             Repl::Group(n) => {
+                // a group the regex doesn't have (POSIX mode) is empty
+                if 2 * n + 1 >= caps.len() {
+                    continue;
+                }
                 let (s, e) = (caps[2 * n], caps[2 * n + 1]);
                 if s == NONE || e == NONE {
                     continue;

@@ -11,6 +11,7 @@ use exec::{errstr, Config, Exec};
 use script::{Chunk, Options, Origin, Parser};
 use std::io::Read;
 use std::os::unix::ffi::OsStringExt;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 const USAGE: &str = "\
 Usage: %PROG% [OPTION]... {script-only-if-no-other-script} [input-file]...
@@ -76,7 +77,64 @@ pub fn prog() -> &'static str {
 
 fn usage_error() -> ! {
     eprint!("{}", USAGE.replace("%PROG%", prog()));
-    std::process::exit(1);
+    exit_closing_stdout(1);
+}
+
+// ---------------------------------------------------------------------------
+// stdin, stdout or stderr closed when sed starts (`sed p <&-`, `sed p >&-`),
+// and SIGPIPE as inherited
+//
+// Rust's runtime replaces a closed fd 0, 1 or 2 with /dev/null before main
+// runs (so that files opened later can't take their place), which makes a
+// closed stdin look like an empty one and a closed stdout like one that
+// works. GNU sed reports both. A function in .init_array runs earlier than
+// that (the C runtime calls it before main), and records which were closed.
+// /dev/null stays in place; reading stdin then fails (exec.rs), and so does
+// closing stdout at the end (exit_closing_stdout), as in GNU sed.
+
+/// fd 0 was closed when sed started.
+pub static STDIN_CLOSED: AtomicBool = AtomicBool::new(false);
+/// fd 1 was closed when sed started.
+pub static STDOUT_CLOSED: AtomicBool = AtomicBool::new(false);
+/// fd 2 was closed when sed started (only `w /dev/stderr` shows it: error
+/// messages are lost either way).
+pub static STDERR_CLOSED: AtomicBool = AtomicBool::new(false);
+/// SIGPIPE was inherited as ignored (Rust's runtime ignores it too, so this
+/// must be seen before it runs).
+static SIGPIPE_IGNORED: AtomicBool = AtomicBool::new(false);
+
+const SIGPIPE: i32 = 13;
+const SIG_DFL: usize = 0;
+const SIG_IGN: usize = 1;
+
+extern "C" fn record_closed_fds() {
+    const F_GETFD: i32 = 1;
+    // SAFETY: fcntl(F_GETFD) only reads a descriptor's flags; -1 (EBADF):
+    // the descriptor isn't open
+    let closed = |fd| unsafe { fcntl(fd, F_GETFD) } == -1;
+    STDIN_CLOSED.store(closed(0), Ordering::Relaxed);
+    STDOUT_CLOSED.store(closed(1), Ordering::Relaxed);
+    STDERR_CLOSED.store(closed(2), Ordering::Relaxed);
+    // SAFETY: signal() swaps SIGPIPE's disposition, which is put back at
+    // once: this only reads what was inherited (no other thread exists)
+    let inherited = unsafe { signal(SIGPIPE, SIG_IGN) };
+    unsafe { signal(SIGPIPE, inherited) };
+    SIGPIPE_IGNORED.store(inherited == SIG_IGN, Ordering::Relaxed);
+}
+
+#[used]
+#[link_section = ".init_array"]
+static RECORD_CLOSED_FDS: extern "C" fn() = record_closed_fds;
+
+/// Exits, after closing stdout as GNU sed does on its normal exit paths: if
+/// stdout was closed from the start, that fails, which is reported, and the
+/// status becomes 4.
+fn exit_closing_stdout(code: i32) -> ! {
+    if STDOUT_CLOSED.load(Ordering::Relaxed) {
+        eprintln!("{}: couldn't close stdout: Bad file descriptor", prog());
+        std::process::exit(4);
+    }
+    std::process::exit(code);
 }
 
 fn die(msg: &str, code: i32) -> ! {
@@ -182,6 +240,7 @@ fn alloc_failed() -> ! {
 static GLOBAL: Alloc = Alloc;
 
 extern "C" {
+    fn fcntl(fd: i32, cmd: i32, ...) -> i32;
     fn _exit(status: i32) -> !;
     fn gettid() -> i32;
     fn getpid() -> i32;
@@ -203,11 +262,20 @@ pub fn out_of_memory() -> ! {
 }
 
 fn main() {
-    // Behave like a C program on SIGPIPE (die silently).
-    unsafe {
-        signal(13, 0);
+    // SIGPIPE as inherited, as in a C program: Rust's runtime sets it to
+    // ignored before main, so it goes back to the default (die silently)
+    // unless it was ignored already (then a closed pipe is a write error,
+    // exit status 4, as in GNU sed). See record_closed_fds.
+    if !SIGPIPE_IGNORED.load(Ordering::Relaxed) {
+        // SAFETY: SIG_DFL for SIGPIPE, before any other thread exists
+        unsafe {
+            signal(SIGPIPE, SIG_DFL);
+        }
     }
     locale::init();
+    // the program name for messages, made now: running out of memory later
+    // must print it without allocating
+    let _ = prog();
     let args: Vec<Vec<u8>> = std::env::args_os().skip(1).map(|a| a.into_vec()).collect();
 
     let mut pieces: Vec<ScriptPiece> = Vec::new();
@@ -353,11 +421,11 @@ fn main() {
                 "binary" => {}
                 "help" => {
                     print!("{}{}", USAGE.replace("%PROG%", prog()), HELP_TAIL);
-                    std::process::exit(0);
+                    exit_closing_stdout(0);
                 }
                 "version" => {
                     print!("{}", VERSION);
-                    std::process::exit(0);
+                    exit_closing_stdout(0);
                 }
                 _ => unreachable!(),
             }
@@ -494,5 +562,9 @@ fn main() {
         Err(exec::RuntimeError(m, c)) => die(&m, c),
     };
     let code = ex.run();
-    std::process::exit(code);
+    // (a fatal error ends GNU sed without closing stdout)
+    if ex.failed() {
+        std::process::exit(code);
+    }
+    exit_closing_stdout(code);
 }

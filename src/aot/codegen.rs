@@ -195,8 +195,10 @@ pub fn generate(script: &Script, cfg: &Config, tick: u64) -> Generated {
             Kind::PrintFirst => "rt_P(0);".into(),
             Kind::Write(w) => format!("rt_out_ps({});", 3 + w),
             Kind::WriteFirst(w) => format!("rt_P({});", 3 + w),
-            Kind::Quit(code) => format!("rt_quit(); return {};", (*code).max(0)),
-            Kind::QuitSilent(code) => format!("return {};", (*code).max(0)),
+            // the exit status byte: an exit code can be negative (as in GNU
+            // sed), and sed_run's negative returns mean something else
+            Kind::Quit(code) => format!("rt_quit(); return {};", *code & 0xff),
+            Kind::QuitSilent(code) => format!("return {};", *code & 0xff),
             Kind::Translit(map) if map.iter().all(|(&k, &v)| k < 0x80 && v < 0x80) || (!utf8 && map.iter().all(|(&k, &v)| k < 0x100 && v < 0x100)) => {
                 let mut tab: Vec<u8> = (0..=255u8).collect();
                 for (&k, &v) in map {
