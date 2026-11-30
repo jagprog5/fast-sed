@@ -11,8 +11,10 @@ OURS = os.path.abspath(os.path.join(HERE, "..", "..", "target", "release", "sed"
 GNU = "/usr/bin/sed"
 ENV = {"PATH": "/usr/bin:/bin", "LC_ALL": "C.UTF-8"}
 # the unified sed's backend switch, for testing compiled code (src/exec/compiled.rs)
-if "SED_AOT" in os.environ:
-    ENV["SED_AOT"] = os.environ["SED_AOT"]
+# what selects and checks compiled code (e.g. a sanitizing CC) is passed on
+for k in ("SED_AOT", "CC", "LD_PRELOAD", "ASAN_OPTIONS", "UBSAN_OPTIONS"):
+    if k in os.environ:
+        ENV[k] = os.environ[k]
 
 INPUTS = [
     b"".join(b"line %d\n" % i for i in range(1, 16)),

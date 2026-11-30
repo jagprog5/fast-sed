@@ -11,3 +11,11 @@ seq 5 | $SED '!x'
 seq 5 | $SED -n '!{p};2{p;p};4p;$p'
 seq 12 | $SED -n '3,5!b;3x;4p;5{x;p}'
 printf 'abc\nxyz\n' | $SED '!y/abc/ABC/'
+# `R /dev/stdin` shares the input's stdin stream (past the read-ahead buffer)
+seq 200000 | $SED '1R /dev/stdin' | head -5
+seq 200000 | $SED 'R /dev/stdin;n' | tail -3
+seq 5 | $SED -n '$=;R /dev/stdin'
+seq 6 | $SED -s '2R /dev/stdin' - f5
+(seq 9 | $SED '1R /dev/stdin;3q'; cat) < f5
+# `r /dev/stdin` reopens the path: stdin that is a file is read from its start
+$SED '2r /dev/stdin' < f5

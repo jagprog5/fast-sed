@@ -299,7 +299,7 @@ pub fn generate(script: &Script, cfg: &Config, tick: u64) -> Generated {
     )
     .unwrap();
 
-    o.push_str("C_AOT_EXPORT int sed_run(void) {\n  int m;\n  (void)m;\n");
+    o.push_str("C_AOT_EXPORT int sed_run(void *ctx) {\n  int m;\n  (void)m;\n  H.ctx = ctx;\n");
     o.push_str("  switch (setjmp(FATAL)) { case 0: break; case 1: return RUN_NO_PREVIOUS_REGEX; case 2: return RUN_INT_MAX; default: return RUN_HOST_ERROR; }\n");
     o.push_str("new_cycle:\n  if (++TICKS >= TICK_EVERY) { TICKS = 0; if (H.tick(H.ctx)) return RUN_YIELD; }\n  if (!rt_read(0)) return RUN_DONE;\nrestart:\n");
     o.push_str(&body);

@@ -485,4 +485,22 @@ C_AOT_EXPORT void sed_export(sed_state *s) {
     s->last_rx = LAST_RX_ID;
 }
 
+/* before the code is unloaded (its state already exported): frees what it
+   allocated, which unloading the code doesn't. Nothing runs it again. */
+C_AOT_EXPORT void sed_release(void) {
+    free(B_PS.p);
+    free(B_HS.p);
+    free(B_AUX.p);
+    B_PS.p = B_HS.p = B_AUX.p = 0;
+    B_PS.len = B_HS.len = B_AUX.len = B_PS.cap = B_HS.cap = B_AUX.cap = 0;
+    for (int i = 0; i < NRX; i++) {
+        regfree(&RXT[i].rb); /* (and its fastmap) */
+        free(RXT[i].regs.start);
+        free(RXT[i].regs.end);
+        RXT[i].regs.start = RXT[i].regs.end = 0;
+    }
+    NRX = 0;
+    LAST_RX = 0;
+}
+
 static unsigned TICKS;

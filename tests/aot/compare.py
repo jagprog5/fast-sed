@@ -105,8 +105,10 @@ def main():
     ours = os.path.abspath(ours)
     env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "LC_ALL": os.environ.get("LC_ALL", "C.UTF-8"), "HOME": "/nonexistent"}
     # the unified sed's backend switch, for testing compiled code (see src/exec/compiled.rs)
-    if "SED_AOT" in os.environ:
-        env["SED_AOT"] = os.environ["SED_AOT"]
+    # what selects and checks compiled code (e.g. a sanitizing CC) is passed on
+    for k in ("SED_AOT", "CC", "LD_PRELOAD", "ASAN_OPTIONS", "UBSAN_OPTIONS"):
+        if k in os.environ:
+            env[k] = os.environ[k]
     cases = parse_cases(CASES)
     fails = 0
     n = 0

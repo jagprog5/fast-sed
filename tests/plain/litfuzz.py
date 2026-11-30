@@ -88,8 +88,9 @@ def main():
         if g is None:
             continue
         env = dict(base)
-        if "SED_AOT" in os.environ:
-            env["SED_AOT"] = os.environ["SED_AOT"]
+        for k in ("SED_AOT", "CC", "LD_PRELOAD", "ASAN_OPTIONS", "UBSAN_OPTIONS"):
+            if k in os.environ:
+                env[k] = os.environ[k]
         o = run(ours, args, data, env)
         done += 1
         if o != g:

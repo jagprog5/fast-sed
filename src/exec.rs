@@ -72,11 +72,10 @@ pub struct Input {
     pub last_opened: Vec<u8>,
     /// bytes of input read as records so far (for compiled code's tiers)
     pub consumed: u64,
-}
-
-extern "C" {
-    fn lseek(fd: i32, offset: i64, whence: i32) -> i64;
-    fn read(fd: i32, buf: *mut std::ffi::c_void, count: usize) -> isize;
+    /// stdin's one reader, while no input source holds it (an input `-`
+    /// takes it and gives it back): `R /dev/stdin` shares it with the
+    /// input, as GNU sed shares its stdin FILE
+    stdin: Option<BufReader<Box<dyn Read>>>,
 }
 
 /// Where the input reader puts a record: the interpreter's own buffers, or
@@ -113,24 +112,42 @@ fn check_len(buf: &[u8]) -> Result<(), RuntimeError> {
 
 enum RFile {
     File(BufReader<File>),
+    /// `R /dev/stdin` reading from the input's own stdin reader (GNU sed,
+    /// unless POSIXLY_CORRECT or --posix)
+    SharedStdin,
+    /// ... and with POSIXLY_CORRECT or --posix, a reader of its own
     Stdin(BufReader<RawStdin>),
 }
 
 /// fd 0 without Rust's internal stdin buffer, so that only what our own
 /// reader buffers is read ahead (needed for -u and for seeking back).
-struct RawStdin;
+/// (A duplicate of fd 0, which shares its file offset; None if fd 0 is
+/// closed, which reading then reports, as reading fd 0 would.)
+struct RawStdin(Option<File>);
+
+impl RawStdin {
+    fn new() -> RawStdin {
+        RawStdin(stdin_file())
+    }
+}
+
+/// fd 0 as a File of its own (a duplicate: closing it leaves fd 0 open, and
+/// the two share the file offset, so reading and seeking it is reading and
+/// seeking stdin). None if fd 0 is closed.
+fn stdin_file() -> Option<File> {
+    use std::os::fd::AsFd;
+    io::stdin().as_fd().try_clone_to_owned().ok().map(File::from)
+}
 
 impl Read for RawStdin {
     fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+        let Some(f) = self.0.as_mut() else {
+            return Err(io::Error::from_raw_os_error(9)); // EBADF
+        };
         loop {
-            // SAFETY: reading into a valid buffer of buf.len() bytes
-            let n = unsafe { read(0, buf.as_mut_ptr() as *mut std::ffi::c_void, buf.len()) };
-            if n >= 0 {
-                return Ok(n as usize);
-            }
-            let e = io::Error::last_os_error();
-            if e.kind() != io::ErrorKind::Interrupted {
-                return Err(e);
+            match f.read(buf) {
+                Err(e) if e.kind() == io::ErrorKind::Interrupted => continue,
+                r => return r,
             }
         }
     }
@@ -153,6 +170,7 @@ impl Input {
             fatal: false,
             last_opened: b"-".to_vec(),
             consumed: 0,
+            stdin: None,
         }
     }
 
@@ -160,19 +178,18 @@ impl Input {
     /// (stdin: from its current offset). None for pipes, terminals and
     /// anything that can't be checked.
     pub fn known_size(&self) -> Option<u64> {
-        use std::os::fd::FromRawFd;
+        use std::io::Seek;
         let mut total = 0u64;
         for name in &self.files {
             if name == b"-" && !self.in_place {
-                // SAFETY: borrows fd 0 without closing it
-                let f = std::mem::ManuallyDrop::new(unsafe { File::from_raw_fd(0) });
+                let mut f = stdin_file()?;
                 let m = f.metadata().ok()?;
                 if !m.is_file() {
                     return None;
                 }
-                // SAFETY: plain lseek on fd 0, which doesn't move it
-                let at = unsafe { lseek(0, 0, 1) };
-                total += m.len().saturating_sub(at.max(0) as u64);
+                // (where stdin is now: the offset is shared)
+                let at = f.stream_position().ok()?;
+                total += m.len().saturating_sub(at);
             } else {
                 let m = std::fs::metadata(os_path(name)).ok()?;
                 if !m.is_file() {
@@ -185,9 +202,52 @@ impl Input {
     }
 
     fn source(&mut self, name: Vec<u8>, r: Box<dyn Read>, is_stdin: bool) -> Source {
-        let cap = if self.unbuffered { 1 } else { 65536 };
         self.last_opened = name.clone();
-        Source { name, reader: BufReader::with_capacity(cap, r), is_stdin }
+        Source { name, reader: self.new_reader(r), is_stdin }
+    }
+
+    fn new_reader(&self, r: Box<dyn Read>) -> BufReader<Box<dyn Read>> {
+        let cap = if self.unbuffered { 1 } else { 65536 };
+        BufReader::with_capacity(cap, r)
+    }
+
+    /// stdin's reader, wherever it is now (made on first use)
+    fn stdin_reader(&mut self) -> &mut BufReader<Box<dyn Read>> {
+        if self.cur.as_ref().is_some_and(|s| s.is_stdin) {
+            return &mut self.cur.as_mut().unwrap().reader;
+        }
+        if self.ready.as_ref().is_some_and(|s| s.is_stdin) {
+            return &mut self.ready.as_mut().unwrap().reader;
+        }
+        if self.stdin.is_none() {
+            self.stdin = Some(self.new_reader(Box::new(RawStdin::new())));
+        }
+        self.stdin.as_mut().unwrap()
+    }
+
+    /// `R /dev/stdin`: the next record from stdin, through the input's reader
+    pub fn read_stdin_record(&mut self, buf: &mut Vec<u8>) -> io::Result<usize> {
+        let delim = self.delim;
+        self.stdin_reader().read_until(delim, buf)
+    }
+
+    /// An input source is done with: stdin's reader goes back for later use.
+    /// (cold, out of line: it stays out of the read loop it is called from)
+    #[cold]
+    #[inline(never)]
+    fn retire_cur(&mut self) {
+        if let Some(src) = self.cur.take() {
+            self.retire(src);
+        }
+    }
+
+    /// (the same, for any source)
+    #[cold]
+    #[inline(never)]
+    fn retire(&mut self, src: Source) {
+        if src.is_stdin {
+            self.stdin = Some(src.reader);
+        }
     }
 
     fn open_next(&mut self) -> Option<Source> {
@@ -195,7 +255,13 @@ impl Input {
             let name = self.files[self.next].clone();
             self.next += 1;
             if name == b"-" && !self.in_place {
-                return Some(self.source(name, Box::new(RawStdin), true));
+                // the one stdin reader, with whatever it has read ahead
+                let reader = match self.stdin.take() {
+                    Some(r) => r,
+                    None => self.new_reader(Box::new(RawStdin::new())),
+                };
+                self.last_opened = name.clone();
+                return Some(Source { name, reader, is_stdin: true });
             }
             let mut path = os_path(&name);
             if self.in_place && self.follow_symlinks {
@@ -295,7 +361,7 @@ impl Input {
                     self.consumed += buf.written() as u64 + nl as u64;
                     return Some((nl, new_file));
                 }
-                self.cur = None;
+                self.retire_cur();
             }
             let next = match self.ready.take() {
                 Some(src) => Some(src),
@@ -332,6 +398,7 @@ impl Input {
                 self.ready = Some(src);
                 return false;
             }
+            self.retire(src);
         }
         true
     }
@@ -354,14 +421,16 @@ impl Input {
     /// consumed, as GNU sed does. Only possible
     /// on seekable input; -u avoids reading ahead on pipes.
     pub fn release_stdin(&mut self) {
-        for src in [self.cur.as_mut(), self.ready.as_mut()].into_iter().flatten() {
-            if src.is_stdin {
-                let n = src.reader.buffer().len();
-                if n > 0 {
-                    // SAFETY: plain lseek on fd 0; failure (pipe) is ignored
-                    unsafe {
-                        lseek(0, -(n as i64), 1);
-                    }
+        // (there is one stdin reader: an input source holds it, or Input does)
+        use std::io::Seek;
+        let held = [self.cur.as_ref(), self.ready.as_ref()].into_iter().flatten().filter(|s| s.is_stdin).map(|s| &s.reader);
+        for reader in held.chain(self.stdin.as_ref()) {
+            let n = reader.buffer().len();
+            if n > 0 {
+                // (seeking the duplicate moves stdin: the offset is shared;
+                // a pipe can't seek, which is ignored)
+                if let Some(mut f) = stdin_file() {
+                    let _ = f.seek(io::SeekFrom::Current(-(n as i64)));
                 }
             }
         }
@@ -471,7 +540,7 @@ pub struct Exec<'a> {
     skip_wait: usize,
     skip_backoff: usize,
     /// compiled code to move the run to, when the script is worth compiling
-    aot: Option<Box<compiled::Aot>>,
+    aot: Option<Box<compiled::Aot<'a>>>,
     /// cycles run by the interpreter (for the compiled-code checks)
     cycles: u64,
     /// per command, for the dispatch loop: the line number a lone, plain
@@ -489,6 +558,7 @@ const SKIP_MIN_LINES: usize = 8;
 
 /// What happens after a command (see exec_cmd).
 mod compiled;
+pub(crate) use compiled::{compile_thread_out_of_memory, test_alloc_fails, TEST_OOM};
 
 enum Step {
     Next,
@@ -572,8 +642,10 @@ impl<'a> Exec<'a> {
                 .rfiles
                 .iter()
                 .map(|name| {
-                    if name == b"/dev/stdin" {
-                        Some(RFile::Stdin(BufReader::new(RawStdin)))
+                    if name == b"/dev/stdin" && !cfg.posix {
+                        Some(RFile::SharedStdin)
+                    } else if name == b"/dev/stdin" {
+                        Some(RFile::Stdin(BufReader::new(RawStdin::new())))
                     } else {
                         File::open(os_path(name)).ok().map(|f| RFile::File(BufReader::new(f)))
                     }
@@ -784,13 +856,11 @@ impl<'a> Exec<'a> {
                     // GNU fixes up a missing newline before trying the file
                     self.fix_missing_nl(out);
                     let mut data = Vec::new();
-                    let ok = if name == b"/dev/stdin" {
-                        io::stdin().read_to_end(&mut data).is_ok()
-                    } else {
-                        match File::open(os_path(&name)) {
-                            Ok(mut f) => f.read_to_end(&mut data).is_ok(),
-                            Err(_) => false,
-                        }
+                    // (`r /dev/stdin` too: GNU sed opens the path, so stdin
+                    // that is a regular file is read again from its start)
+                    let ok = match File::open(os_path(&name)) {
+                        Ok(mut f) => f.read_to_end(&mut data).is_ok(),
+                        Err(_) => false,
                     };
                     if ok && !data.is_empty() {
                         self.wr(out, &data);
@@ -1121,9 +1191,6 @@ impl<'a> Exec<'a> {
     }
 
     fn run_inner(&mut self) -> Result<(), RuntimeError> {
-        if self.cfg.in_place.is_some() && self.input.files.iter().all(|f| f == b"-") && false {
-            return Ok(());
-        }
         let mut first = true;
         if self.cfg.debug {
             self.dbg_program();
@@ -1312,9 +1379,7 @@ impl<'a> Exec<'a> {
             }
             Kind::Next => {
                 if self.input.at_eof() {
-                    if self.cfg.posix {
-                        return Ok(Step::End(End::AutoPrint));
-                    }
+                    // (the same with --posix, as in GNU sed: unlike N)
                     return Ok(Step::End(End::AutoPrint));
                 }
                 if !self.cfg.quiet {
@@ -1367,6 +1432,7 @@ impl<'a> Exec<'a> {
                     let mut buf = Vec::new();
                     let res = match r {
                         RFile::File(f) => f.read_until(self.delim, &mut buf),
+                        RFile::SharedStdin => self.input.read_stdin_record(&mut buf),
                         RFile::Stdin(f) => f.read_until(self.delim, &mut buf),
                     };
                     if let Ok(n) = res {
@@ -1379,7 +1445,6 @@ impl<'a> Exec<'a> {
             Kind::Subst(s) => self.do_subst(s)?,
             Kind::Write(idx) => {
                 let o = self.wmap[*idx];
-                let o = if o == 0 { 0 } else { o };
                 let ps = std::mem::take(&mut self.ps);
                 self.wr_line(o, &ps, self.nl);
                 self.ps = ps;
@@ -1607,8 +1672,6 @@ impl<'a> Exec<'a> {
         let mut did = false;
         let mut prev_end: Option<usize> = None;
         while pos <= ps.len() {
-            let want = s.max_group > 0 || (self.cfg.debug && count == 0 && prev_end.is_none());
-            let _ = want;
             if let Err(e) = check_len(&ps) {
                 self.ps = ps;
                 self.sub_buf = out;

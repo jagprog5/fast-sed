@@ -124,16 +124,22 @@ struct Alloc;
 
 unsafe impl std::alloc::GlobalAlloc for Alloc {
     unsafe fn alloc(&self, l: std::alloc::Layout) -> *mut u8 {
+        if test_fail() {
+            alloc_failed();
+        }
         let p = unsafe { std::alloc::System.alloc(l) };
         if p.is_null() {
-            out_of_memory();
+            alloc_failed();
         }
         p
     }
     unsafe fn alloc_zeroed(&self, l: std::alloc::Layout) -> *mut u8 {
+        if test_fail() {
+            alloc_failed();
+        }
         let p = unsafe { std::alloc::System.alloc_zeroed(l) };
         if p.is_null() {
-            out_of_memory();
+            alloc_failed();
         }
         p
     }
@@ -141,12 +147,35 @@ unsafe impl std::alloc::GlobalAlloc for Alloc {
         unsafe { std::alloc::System.dealloc(p, l) }
     }
     unsafe fn realloc(&self, p: *mut u8, l: std::alloc::Layout, n: usize) -> *mut u8 {
+        if test_fail() {
+            alloc_failed();
+        }
         let q = unsafe { std::alloc::System.realloc(p, l, n) };
         if q.is_null() {
-            out_of_memory();
+            alloc_failed();
         }
         q
     }
+}
+
+/// SED_TEST_COMPILE_OOM (see exec/compiled.rs): one relaxed load unless on.
+#[inline(always)]
+fn test_fail() -> bool {
+    exec::TEST_OOM.load(std::sync::atomic::Ordering::Relaxed) && exec::test_alloc_fails()
+}
+
+/// An allocation failed. On the main thread (the only one whose thread id
+/// is the process id), sed ends as GNU sed does; any other thread is a
+/// background compile, which stops for good instead, leaving the main
+/// thread's data alone (see exec/compiled.rs).
+#[cold]
+#[inline(never)]
+fn alloc_failed() -> ! {
+    // SAFETY: plain syscalls, no preconditions
+    if unsafe { gettid() != getpid() } {
+        exec::compile_thread_out_of_memory();
+    }
+    out_of_memory()
 }
 
 #[global_allocator]
@@ -154,9 +183,11 @@ static GLOBAL: Alloc = Alloc;
 
 extern "C" {
     fn _exit(status: i32) -> !;
+    fn gettid() -> i32;
+    fn getpid() -> i32;
 }
 
-/// Out of memory: allocates nothing.
+/// Out of memory, on the main thread: allocates nothing.
 pub fn out_of_memory() -> ! {
     static ONCE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
     if !ONCE.swap(true, std::sync::atomic::Ordering::SeqCst) {

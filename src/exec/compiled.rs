@@ -29,11 +29,76 @@
 use super::*;
 use crate::aot::codegen;
 use std::ffi::{c_char, c_int, c_ulong, c_void};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
 /// How often (in cycles) the interpreter and compiled code check the clock.
 const TICK: u64 = 1024;
+
+// ---------------------------------------------------------------------------
+// running out of memory on the compile thread
+//
+// The allocator can't fail an allocation (Rust then aborts) or unwind out of
+// it (undefined behaviour, and panics abort here anyway), so a compile thread
+// whose allocation fails stops where it is and sleeps for good, after setting
+// COMPILE_STUCK. Its compile simply never finishes: the run carries on where
+// it is, as when a compile fails, and no other compile starts. If memory is
+// really gone, the main thread's next allocation fails and does what GNU sed
+// does (main.rs). The main thread never blocks on a compile thread without
+// watching COMPILE_STUCK (see wait_for), and exiting ends the sleeping
+// thread. It holds no lock the main thread needs: the only one, libtcc's, is
+// taken by tier-1 compiles, and the main thread uses it only for tcc code it
+// has loaded, which it never has while a tier-1 compile runs.
+
+static COMPILE_STUCK: AtomicBool = AtomicBool::new(false);
+
+/// SED_TEST_COMPILE_OOM=N (for testing): the compile thread's Nth allocation
+/// fails. Checked by the allocator only while this is on.
+pub(crate) static TEST_OOM: AtomicBool = AtomicBool::new(false);
+
+std::thread_local! {
+    /// the allocations left before the test failure (0: none planned)
+    static TEST_OOM_LEFT: std::cell::Cell<u64> = const { std::cell::Cell::new(0) };
+}
+
+/// The allocator's test hook (see TEST_OOM): should this allocation fail?
+pub(crate) fn test_alloc_fails() -> bool {
+    TEST_OOM_LEFT
+        .try_with(|left| match left.get() {
+            0 => false,
+            1 => true,
+            n => {
+                left.set(n - 1);
+                false
+            }
+        })
+        .unwrap_or(false)
+}
+
+/// An allocation failed off the main thread (only compile threads exist):
+/// sleep for good (see above). Allocates nothing.
+pub(crate) fn compile_thread_out_of_memory() -> ! {
+    COMPILE_STUCK.store(true, Ordering::SeqCst);
+    loop {
+        std::thread::sleep(Duration::from_secs(3600));
+    }
+}
+
+/// Waits for a compile thread to end, unless it is stuck (see above): then
+/// the handle is dropped, detaching it. Never blocks on a stuck thread.
+fn wait_for(h: std::thread::JoinHandle<()>) {
+    loop {
+        if h.is_finished() {
+            let _ = h.join();
+            return;
+        }
+        if COMPILE_STUCK.load(Ordering::SeqCst) {
+            return;
+        }
+        std::thread::sleep(Duration::from_micros(200));
+    }
+}
 
 /// The numbers the tier decisions use. Speedups are deliberately
 /// conservative lower bounds of what was measured on the benchmarks.
@@ -111,9 +176,11 @@ struct SedState {
 }
 
 type InitFn = unsafe extern "C" fn(*const SedHost, *mut c_int, *mut *const c_char) -> c_int;
-type RunFn = unsafe extern "C" fn() -> c_int;
+/// sed_run(ctx): `ctx` is the Exec, passed on every call (see aot_run)
+type RunFn = unsafe extern "C" fn(*mut c_void) -> c_int;
 type ImportFn = unsafe extern "C" fn(*const SedState);
 type ExportFn = unsafe extern "C" fn(*mut SedState);
+type ReleaseFn = unsafe extern "C" fn();
 
 const RUN_DONE: c_int = -1;
 const RUN_NO_PREVIOUS_REGEX: c_int = -2;
@@ -130,9 +197,106 @@ struct Loaded {
     run: RunFn,
     import: ImportFn,
     export: ExportFn,
+    /// frees the code's buffers and regexes (see Drop)
+    release: ReleaseFn,
     tier: u8,
     /// which compiler produced it
     kind: String,
+}
+
+// The calls into a Loaded go through the methods below, whose borrows make
+// the compiler check what the C side needs: a version is initialised (load
+// makes a Loaded only after sed_init succeeds), never runs while a Handover
+// still points into its hold space (run takes &mut self, export lends &self
+// to the Handover), and is freed (Drop) only when neither is going on.
+
+impl Loaded {
+    fn is_tcc(&self) -> bool {
+        self.kind.to_lowercase().contains("tcc")
+    }
+
+    /// Runs the code from a cycle boundary. `ctx` must be the Exec, used by
+    /// nothing else until this returns (see aot_run).
+    unsafe fn run(&mut self, ctx: *mut c_void) -> c_int {
+        // SAFETY: initialised code; ctx as the caller guarantees
+        unsafe { (self.run)(ctx) }
+    }
+
+    /// The code's state at a cycle boundary. The range state is written into
+    /// `ranges`; the hold space stays the code's, lent to the Handover.
+    fn export<'a>(&'a self, ranges: &'a mut Ranges) -> Handover<'a> {
+        let mut raw = SedState {
+            hs: std::ptr::null(),
+            hslen: 0,
+            hs_chomped: 0,
+            line: 0,
+            act: ranges.act.as_mut_ptr(),
+            clo: ranges.clo.as_mut_ptr(),
+            endl: ranges.endl.as_mut_ptr(),
+            last_rx: -1,
+        };
+        // SAFETY: initialised code; the arrays hold NCMD entries (Ranges)
+        unsafe { (self.export)(&mut raw) };
+        Handover { raw, _from: std::marker::PhantomData }
+    }
+
+    /// Takes the state over (the code copies the hold space).
+    fn import(&mut self, h: &Handover<'_>) {
+        // SAFETY: initialised code; the Handover's pointers are valid
+        unsafe { (self.import)(&h.raw) }
+    }
+}
+
+impl Drop for Loaded {
+    /// Unloading the code doesn't free what it allocated (the pattern and
+    /// hold spaces, the regexes): it does that first.
+    fn drop(&mut self) {
+        // SAFETY: initialised code, not running (that borrows it) and not
+        // lending its hold space (likewise); _lib is dropped after this
+        unsafe { (self.release)() }
+    }
+}
+
+/// The range state of a handover, one entry per command (NCMD).
+struct Ranges {
+    act: Vec<u8>,
+    clo: Vec<u8>,
+    endl: Vec<c_ulong>,
+}
+
+/// A run's state at a cycle boundary, between the interpreter and compiled
+/// code or two compiled versions. It borrows the hold space from where it
+/// came from (and the range state's arrays), so that can't be freed or
+/// changed while the state is on its way.
+struct Handover<'a> {
+    raw: SedState,
+    _from: std::marker::PhantomData<&'a [u8]>,
+}
+
+impl<'a> Handover<'a> {
+    /// The interpreter's state.
+    fn from_interp(hs: &'a [u8], hs_nl: bool, line: usize, ranges: &'a mut Ranges, last_rx: c_int) -> Handover<'a> {
+        let raw = SedState {
+            hs: hs.as_ptr(),
+            hslen: hs.len(),
+            hs_chomped: hs_nl as c_int,
+            line: line as c_ulong,
+            act: ranges.act.as_mut_ptr(),
+            clo: ranges.clo.as_mut_ptr(),
+            endl: ranges.endl.as_mut_ptr(),
+            last_rx,
+        };
+        Handover { raw, _from: std::marker::PhantomData }
+    }
+
+    fn hs(&self) -> &'a [u8] {
+        if self.raw.hslen == 0 {
+            &[]
+        } else {
+            // SAFETY: hs/hslen describe a hold space borrowed for 'a
+            unsafe { std::slice::from_raw_parts(self.raw.hs, self.raw.hslen) }
+        }
+    }
 }
 
 enum Mode {
@@ -156,10 +320,10 @@ impl Spent {
     }
 }
 
-pub(super) struct Aot {
+pub(super) struct Aot<'a> {
     mode: Mode,
-    script: &'static Script,
-    cfg: &'static Config,
+    script: &'a Script,
+    cfg: &'a Config,
     tick: u64,
     /// the C source and its regex table, generated when first needed (so
     /// runs that never compile don't pay for it)
@@ -179,7 +343,10 @@ pub(super) struct Aot {
     /// libtcc's actual compile time
     tier1_cost: Option<Duration>,
     pending: Option<(u8, Instant, mpsc::Receiver<Result<(c_aot_compile::Library, String), String>>)>,
-    current: Option<Loaded>,
+    /// the compiled version running now, if any: its tier, and whether
+    /// libtcc made it (the version itself is aot_run's, out of the
+    /// callbacks' reach)
+    running: Option<(u8, bool)>,
     next: Option<Loaded>,
     tier1_tried: bool,
     tier2_tried: bool,
@@ -195,13 +362,9 @@ pub(super) struct Aot {
     trace: bool,
 }
 
-impl Aot {
+impl<'a> Aot<'a> {
     /// For a script compiled code can help (see codegen::worthwhile).
-    pub(super) fn new(script: &Script, cfg: &Config, input: &Input) -> Option<Box<Aot>> {
-        // SAFETY of the 'static: the script and config outlive the Exec that
-        // owns this Aot (both are borrowed by it for its whole life)
-        let script: &'static Script = unsafe { &*(script as *const Script) };
-        let cfg: &'static Config = unsafe { &*(cfg as *const Config) };
+    pub(super) fn new(script: &'a Script, cfg: &'a Config, input: &Input) -> Option<Box<Aot<'a>>> {
         let mode = match std::env::var("SED_AOT").ok().as_deref() {
             Some("off") => return None,
             Some(s) if s.starts_with("at:") => {
@@ -246,7 +409,7 @@ impl Aot {
             saved: 0.0,
             tier1_cost: None,
             pending: None,
-            current: None,
+            running: None,
             next: None,
             tier1_tried: false,
             tier2_tried: false,
@@ -268,12 +431,21 @@ impl Aot {
             self.tier2_tried = true;
         }
         if let Some(old) = self.worker.take() {
-            let _ = old.join(); // finished: its result was collected
+            wait_for(old); // finished (its result was collected), or stuck
+        }
+        if COMPILE_STUCK.load(Ordering::SeqCst) {
+            // memory ran out in a compile: no more of them
+            return;
         }
         if self.trace {
             eprintln!("sed: compiling (tier {}) after {:?}", tier, self.started.elapsed());
         }
+        let fail_at: u64 = std::env::var("SED_TEST_COMPILE_OOM").ok().and_then(|v| v.parse().ok()).unwrap_or(0);
+        if fail_at > 0 {
+            TEST_OOM.store(true, Ordering::SeqCst);
+        }
         let spawned = std::thread::Builder::new().name(format!("sed-cc{}", tier)).spawn(move || {
+            TEST_OOM_LEFT.with(|left| left.set(fail_at));
             let _ = tx.send(compile(&source, tier));
         });
         if let Ok(handle) = spawned {
@@ -286,7 +458,15 @@ impl Aot {
     fn collect(&mut self, ctx: *mut c_void, block: bool) {
         let Some((tier, began, rx)) = &self.pending else { return };
         let r = if block {
-            rx.recv().map_err(|_| ())
+            // (never blocking on a stuck compile: see COMPILE_STUCK)
+            loop {
+                match rx.recv_timeout(Duration::from_millis(1)) {
+                    Ok(r) => break Ok(r),
+                    Err(mpsc::RecvTimeoutError::Disconnected) => break Err(()),
+                    Err(mpsc::RecvTimeoutError::Timeout) if COMPILE_STUCK.load(Ordering::SeqCst) => break Err(()),
+                    Err(mpsc::RecvTimeoutError::Timeout) => {}
+                }
+            }
         } else {
             match rx.try_recv() {
                 Ok(r) => Ok(r),
@@ -318,7 +498,11 @@ impl Aot {
                     eprintln!("sed: compiling failed (tier {}): {}", tier, e);
                 }
             }
-            Err(()) => {}
+            Err(()) => {
+                if self.trace {
+                    eprintln!("sed: compiling failed (tier {}): no result", tier);
+                }
+            }
         }
     }
 
@@ -369,7 +553,7 @@ impl Aot {
     /// compiles. Returns whether to switch now: to compiled code once it is
     /// ready, or (with `back` set) back to the interpreter.
     fn poll(&mut self, ctx: *mut c_void, lines: u64, consumed: u64) -> bool {
-        let tier_now = self.current.as_ref().map_or(0, |l| l.tier);
+        let tier_now = self.running.map_or(0, |(tier, _)| tier);
         match self.mode {
             Mode::Auto => {
                 // account for the time since the last check, in the tier
@@ -413,7 +597,7 @@ impl Aot {
                 if self.pending.is_none() && self.next.is_none() && !self.back {
                     // the optimizing compiler first, if it is worth it already
                     // (then libtcc would only be a detour)
-                    let tcc_now = tier_now == 1 && self.current.as_ref().is_some_and(|l| l.kind.to_lowercase().contains("tcc"));
+                    let tcc_now = tier_now == 1 && self.running.is_some_and(|(_, tcc)| tcc);
                     if (tier_now == 0 || tcc_now) && !self.tier2_tried && self.want_tier2(consumed, tier_now) {
                         self.tier1_tried = true;
                         self.start(2);
@@ -483,7 +667,9 @@ fn load(lib: c_aot_compile::Library, ctx: *mut c_void, tier: u8, kind: String) -
         let run: RunFn = *lib.get::<RunFn>(c"sed_run")?;
         let import: ImportFn = *lib.get::<ImportFn>(c"sed_import")?;
         let export: ExportFn = *lib.get::<ExportFn>(c"sed_export")?;
+        let release: ReleaseFn = *lib.get::<ReleaseFn>(c"sed_release")?;
         let host = SedHost {
+            // (only until the first run: sed_run sets it on every call)
             ctx,
             read_into: cb_read_into,
             is_last: cb_is_last,
@@ -500,11 +686,11 @@ fn load(lib: c_aot_compile::Library, ctx: *mut c_void, tier: u8, kind: String) -
         if init(&host, &mut bad, &mut msg) != 0 {
             return None;
         }
-        Some(Loaded { _lib: lib, run, import, export, tier, kind })
+        Some(Loaded { _lib: lib, run, import, export, release, tier, kind })
     }
 }
 
-impl Aot {
+impl Aot<'_> {
     /// At the end of the run: waits for a compile still in progress (a
     /// compile can't be interrupted safely), so that nothing outlives sed.
     /// The tier policy keeps that wait smaller than what compiling saved.
@@ -513,12 +699,12 @@ impl Aot {
             if self.trace && !h.is_finished() {
                 eprintln!("sed: waiting for a compile to finish");
             }
-            let _ = h.join();
+            wait_for(h);
         }
     }
 }
 
-impl Drop for Aot {
+impl Drop for Aot<'_> {
     fn drop(&mut self) {
         self.shutdown();
     }
@@ -547,84 +733,90 @@ impl<'a> Exec<'a> {
     /// interpreter, at a cycle boundary, with the state handed back.
     pub(super) fn aot_run(&mut self) -> Result<bool, RuntimeError> {
         let n = self.script.cmds.len().max(1);
-        let mut act = vec![0u8; n];
-        let mut clo = vec![0u8; n];
-        let mut endl: Vec<c_ulong> = vec![0; n];
+        let mut ranges = Ranges { act: vec![0u8; n], clo: vec![0u8; n], endl: vec![0; n] };
         for i in 0..self.script.cmds.len() {
-            act[i] = self.active[i] as u8;
-            clo[i] = self.closed[i] as u8;
-            endl[i] = self.end[i] as c_ulong;
+            ranges.act[i] = self.active[i] as u8;
+            ranges.clo[i] = self.closed[i] as u8;
+            ranges.endl[i] = self.end[i] as c_ulong;
         }
         let gen = self.aot.as_ref().and_then(|a| a.gen.as_ref());
         let last_rx = match (&self.last_re, gen) {
             (Some(r), Some(g)) => g.regexes.iter().position(|x| Rc::ptr_eq(x, r)).map_or(-1, |i| i as c_int),
             _ => -1,
         };
-        let mut st = SedState {
-            hs: self.hs.as_ptr(),
-            hslen: self.hs.len(),
-            hs_chomped: self.hs_nl as c_int,
-            line: self.line as c_ulong,
-            act: act.as_mut_ptr(),
-            clo: clo.as_mut_ptr(),
-            endl: endl.as_mut_ptr(),
-            last_rx,
-        };
+        // the version running now: here, out of the callbacks' reach (they
+        // use self.aot, which only knows its tier)
+        let mut running: Option<Loaded> = None;
         loop {
-            // no reference into self.aot is held while the code runs: its
-            // callbacks use self.aot themselves
-            let run = {
-                let aot = self.aot.as_mut().unwrap();
-                if aot.back {
-                    let cur = aot.current.take().expect("compiled code running");
-                    // SAFETY: export writes into our buffers; hs points into
-                    // the code's hold space, copied before it is unloaded
-                    unsafe { (cur.export)(&mut st) };
-                    let last = (st.last_rx >= 0).then(|| aot.gen.as_ref().and_then(|g| g.regexes.get(st.last_rx as usize).cloned())).flatten();
-                    // SAFETY: hs/hslen describe the code's hold space
-                    let hs = if st.hslen == 0 { &[][..] } else { unsafe { std::slice::from_raw_parts(st.hs, st.hslen) } };
+            let aot = self.aot.as_mut().unwrap();
+            if aot.back {
+                let cur = running.take().expect("compiled code running");
+                let line;
+                {
+                    let h = cur.export(&mut ranges);
                     self.hs.clear();
-                    self.hs.extend_from_slice(hs);
-                    self.hs_nl = st.hs_chomped != 0;
-                    self.line = st.line as usize;
-                    for i in 0..self.script.cmds.len() {
-                        self.active[i] = act[i] != 0;
-                        self.closed[i] = clo[i] != 0;
-                        self.end[i] = endl[i] as usize;
-                    }
-                    self.last_re = last;
-                    if aot.trace {
-                        eprintln!("sed: back in the interpreter at line {}", st.line);
-                    }
-                    drop(cur);
-                    // the handover (copying the hold space) isn't counted
-                    // as the interpreter's time
-                    aot.last = (Instant::now(), self.input.consumed);
-                    // the optimizing tier may still come
-                    aot.back = false;
-                    return Ok(false);
+                    self.hs.extend_from_slice(h.hs());
+                    self.hs_nl = h.raw.hs_chomped != 0;
+                    line = h.raw.line;
+                    self.line = line as usize;
+                    let rx = h.raw.last_rx;
+                    self.last_re = (rx >= 0).then(|| aot.gen.as_ref().and_then(|g| g.regexes.get(rx as usize).cloned())).flatten();
                 }
-                let next = aot.next.take().expect("compiled code ready");
-                if let Some(cur) = &aot.current {
-                    // from one compiled version to the next
-                    // SAFETY: export writes into our buffers; hs points into
-                    // the current code's hold space, copied by import below
-                    unsafe { (cur.export)(&mut st) };
+                for i in 0..self.script.cmds.len() {
+                    self.active[i] = ranges.act[i] != 0;
+                    self.closed[i] = ranges.clo[i] != 0;
+                    self.end[i] = ranges.endl[i] as usize;
                 }
-                // SAFETY: the state's buffers are valid for the call
-                unsafe { (next.import)(&st) };
-                // the handover (copying the hold space) isn't counted as the
-                // new code's time
-                aot.last = (Instant::now(), self.input.consumed);
                 if aot.trace {
-                    eprintln!("sed: switched to compiled code (tier {}) at line {}", next.tier, st.line);
+                    eprintln!("sed: back in the interpreter at line {}", line);
                 }
-                let run = next.run;
-                aot.current = Some(next); // the previous version is unloaded here
-                run
+                drop(cur);
+                aot.running = None;
+                // the handover (copying the hold space) isn't counted
+                // as the interpreter's time
+                aot.last = (Instant::now(), self.input.consumed);
+                // the optimizing tier may still come
+                aot.back = false;
+                return Ok(false);
+            }
+            let mut next = aot.next.take().expect("compiled code ready");
+            let line = match &running {
+                // from one compiled version to the next
+                Some(cur) => {
+                    let h = cur.export(&mut ranges);
+                    next.import(&h);
+                    h.raw.line
+                }
+                // from the interpreter
+                None => {
+                    let h = Handover::from_interp(&self.hs, self.hs_nl, self.line, &mut ranges, last_rx);
+                    next.import(&h);
+                    h.raw.line
+                }
             };
-            // SAFETY: the code was initialised with ctx = self
-            let r = unsafe { run() };
+            if running.is_none() {
+                // the interpreter's hold space was copied, and nothing uses
+                // it until the state comes back (which fills it again): it
+                // is freed meanwhile
+                self.hs = Vec::new();
+            }
+            // the handover (copying the hold space) isn't counted as the
+            // new code's time
+            aot.last = (Instant::now(), self.input.consumed);
+            if aot.trace {
+                eprintln!("sed: switched to compiled code (tier {}) at line {}", next.tier, line);
+            }
+            aot.running = Some((next.tier, next.is_tcc()));
+            // the previous version is freed and unloaded here
+            let cur = running.insert(next);
+            // the callbacks reach the Exec through this pointer while the
+            // code runs: it is derived from this call's `self` (not from an
+            // older borrow, as the ctx given at load time was), so that what
+            // they do through it is visible here, past `self`'s noalias
+            let ctx = self as *mut Exec<'a> as *mut c_void;
+            // SAFETY: ctx is self, which is not used otherwise until run
+            // returns
+            let r = unsafe { cur.run(ctx) };
             match r {
                 RUN_YIELD => continue,
                 RUN_DONE => return Ok(true),
