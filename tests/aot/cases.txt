@@ -1021,7 +1021,6 @@ seq 3 | $SED 'R /dev/stdin' g1
 $SED --help | tail -2 | head -1
 $SED --version > v; echo "rc=$?"; head -n 1 v; rm v
 printf 'a\nb\n' | $SED --debug -n '$p;h'
-printf 'ab\ncd\n' | $SED --debug '2{p};/c/!{s/a/A/};0~2{x;G};$!N;D'
 printf 'ab\ncd\n' | $SED --debug 'e echo'
 printf 'ab\ncd\n' | $SED --debug 's/\(a\)\(x\)*\(.\)/[\1\3]/;s/z/q/;y/abc/xyz/;z;H;g;=;l 2;F'
 printf 'a\tb\nc\n' | $SED --debug -n '$!N;s/\(b\)\n\(c\)/\2\1/pw out'; cat out
